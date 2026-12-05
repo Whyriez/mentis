@@ -15,6 +15,8 @@ function QuizPageContent() {
   else if (opParam === "division") initialOperation = "division";
   else if (opParam === "addition") initialOperation = "addition";
   else if (opParam === "mixed") initialOperation = "mixed";
+  else if (opParam === "remainder") initialOperation = "remainder";
+  else if (opParam === "zero") initialOperation = "zero";
 
   let initialTier: ArithmeticTier = "1-10";
   if (tierParam && ["1-10", "1-20", "1-30", "1-50", "1-100", "1-1000"].includes(tierParam)) {
@@ -31,6 +33,7 @@ function QuizPageContent() {
   return (
     <div className="py-2">
       <ArithmeticQuizView
+        key={`${initialOperation}-${initialTier}-${initialMode}`}
         initialOperation={initialOperation}
         initialTier={initialTier}
         initialMode={initialMode}

@@ -13,11 +13,9 @@ import {
   BookOpen,
   ChevronRight,
   LayoutDashboard,
-  HelpCircle,
   Activity,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ArithmeticTopicId } from "../types";
 import { ArithmeticMasteryDashboard } from "./arithmetic-mastery-dashboard";
 import { MultiplicationTopicView } from "./multiplication-topic-view";
 import { AdditionTopicView } from "./addition-topic-view";
@@ -43,8 +41,8 @@ type ActiveTab =
   | "QUIZ";
 
 export function ArithmeticMasteryCenter() {
-  const { language, t } = useLanguage();
-  const [activeTab, setActiveTab] = useState<ActiveTab>("DASHBOARD");
+  const { t } = useLanguage();
+  const [activeTab, setActiveTab] = useState<ActiveTab>("QUIZ");
   const [quizOperation, setQuizOperation] = useState<ArithmeticOperation>("multiplication");
   const [quizTier, setQuizTier] = useState<ArithmeticTier>("1-10");
 
@@ -70,18 +68,18 @@ export function ArithmeticMasteryCenter() {
   return (
     <div className="space-y-6 pb-12">
       {/* Top Header & Breadcrumb Navigation Bar */}
-      <div className="flex items-center justify-between gap-4 flex-wrap pb-2 border-b border-border/40">
+      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 pb-2">
         <div className="flex items-center gap-2 text-xs text-muted-foreground font-semibold flex-wrap">
           <button
             type="button"
-            onClick={() => setActiveTab("DASHBOARD")}
+            onClick={() => setActiveTab("QUIZ")}
             className="hover:text-primary transition-colors flex items-center gap-1.5 font-bold"
           >
             <Calculator className="h-4 w-4 text-primary" />
             <span>{t.arithmetic.breadcrumb}</span>
           </button>
 
-          {activeTab !== "DASHBOARD" && (
+          {activeTab !== "QUIZ" && (
             <>
               <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />
               <span className="text-foreground font-extrabold">
@@ -97,7 +95,7 @@ export function ArithmeticMasteryCenter() {
       </div>
 
       {/* Main Tab Navigation Bar */}
-      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1 pb-2 border-b border-border/60 -mx-4 px-4 sm:mx-0 sm:px-0 scroll-smooth touch-tap">
+      {activeTab !== "QUIZ" && <nav aria-label={t.arithmetic.breadcrumb} className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1 pb-2 border-b border-border/60 -mx-3 px-3 sm:mx-0 sm:px-0">
         <Button
           size="sm"
           variant={activeTab === "DASHBOARD" ? "default" : "ghost"}
@@ -109,7 +107,7 @@ export function ArithmeticMasteryCenter() {
 
         <Button
           size="sm"
-          variant={activeTab === "QUIZ" ? "default" : "outline"}
+          variant="outline"
           onClick={() => setActiveTab("QUIZ")}
           className="gap-1.5 font-bold text-xs shrink-0 bg-primary/10 hover:bg-primary/20 text-primary border-primary/40"
         >
@@ -193,7 +191,7 @@ export function ArithmeticMasteryCenter() {
         >
           <BookOpen className="h-3.5 w-3.5 text-primary" /> {t.arithmetic.cheatSheet}
         </Button>
-      </div>
+      </nav>}
 
       {/* Main Tab View Rendering */}
       {activeTab === "DASHBOARD" && (
@@ -207,6 +205,7 @@ export function ArithmeticMasteryCenter() {
 
       {activeTab === "QUIZ" && (
         <ArithmeticQuizView
+          key={`${quizOperation}-${quizTier}`}
           initialOperation={quizOperation}
           initialTier={quizTier}
           onBackToOverview={() => setActiveTab("DASHBOARD")}

@@ -1,11 +1,13 @@
-import { Question } from "@/features/quiz/types";
-import { Language } from "@/lib/i18n/languages";
+import type { Question } from "@/features/quiz/types";
+import type { Language } from "@/lib/i18n/languages";
 
 export type ArithmeticOperation =
   | "multiplication"
   | "subtraction"
   | "division"
   | "addition"
+  | "remainder"
+  | "zero"
   | "mixed";
 
 export type ArithmeticTier =
@@ -24,6 +26,7 @@ interface QuestionTemplate {
   explanationId: string;
   explanationEn: string;
   difficulty: "Easy" | "Medium" | "Hard";
+  divisor?: number;
 }
 
 function randInt(min: number, max: number): number {
@@ -39,7 +42,7 @@ function shuffleArray<T>(array: T[]): T[] {
   return arr;
 }
 
-function generateDistractors(correctAnswer: number, operation: string): string[] {
+function generateDistractors(correctAnswer: number, divisor?: number): string[] {
   const optionsSet = new Set<number>();
   optionsSet.add(correctAnswer);
 
@@ -49,19 +52,14 @@ function generateDistractors(correctAnswer: number, operation: string): string[]
   for (const delta of shuffledDeltas) {
     if (optionsSet.size >= 4) break;
     const candidate = correctAnswer + delta;
-    if (candidate > 0 && candidate !== correctAnswer) {
+    if (candidate >= 0 && (divisor === undefined || candidate < divisor)) {
       optionsSet.add(candidate);
     }
   }
 
   // Fallback if not enough options
-  let fallbackDelta = 4;
-  while (optionsSet.size < 4) {
-    const candidate = correctAnswer + fallbackDelta;
-    if (candidate > 0 && !optionsSet.has(candidate)) {
-      optionsSet.add(candidate);
-    }
-    fallbackDelta += 3;
+  for (let candidate = 0; optionsSet.size < 4; candidate++) {
+    optionsSet.add(candidate);
   }
 
   const options = Array.from(optionsSet).map(String);
@@ -71,27 +69,7 @@ function generateDistractors(correctAnswer: number, operation: string): string[]
 // -------------------------------------------------------------
 // MULTIPLICATION GENERATORS
 // -------------------------------------------------------------
-function generateMultiplicationTier1_10(): QuestionTemplate {
-  // Tricky tables heavily weighted (~75% probability for numbers people often hesitate on or forget)
-  const highPriority = [
-    [7, 8], [8, 7], [6, 7], [7, 6], [8, 9], [9, 8], [6, 8], [8, 6],
-    [7, 9], [9, 7], [6, 9], [9, 6], [7, 7], [8, 8], [9, 9], [6, 6],
-    [4, 7], [7, 4], [4, 8], [8, 4], [4, 9], [9, 4], [3, 7], [7, 3],
-    [3, 8], [8, 3], [3, 9], [9, 3], [4, 6], [6, 4],
-  ];
-
-  let a: number;
-  let b: number;
-
-  if (Math.random() < 0.75) {
-    const pair = highPriority[randInt(0, highPriority.length - 1)];
-    a = pair[0];
-    b = pair[1];
-  } else {
-    a = randInt(2, 10);
-    b = randInt(2, 10);
-  }
-
+function generateMultiplicationTier1_10(a: number, b: number): QuestionTemplate {
   const answer = a * b;
   let hookId = `Trik Hafalan: Hubungkan secara otomatis refleks ${a} × ${b} = ${answer}.`;
   let hookEn = `Memory Recall: Cement automatic neural reflex ${a} × ${b} = ${answer}.`;
@@ -170,10 +148,12 @@ function generateMultiplicationTier1_20(): QuestionTemplate {
     a = pair[0];
     b = pair[1];
   } else {
-    a = randInt(11, 20);
+    a = randInt(11, 19);
     b = randInt(3, 12);
+    if (b === 10) b = 9;
   }
 
+  if (a < b) [a, b] = [b, a];
   const answer = a * b;
   const tensPart = 10 * b;
   const unitsPart = (a - 10) * b;
@@ -193,7 +173,8 @@ function generateMultiplicationTier1_30(): QuestionTemplate {
   // Numbers 21-30 multiplied by 3-9, or special 25x
   if (Math.random() < 0.35) {
     // Multiply by 25
-    const multi = randInt(4, 16);
+    const factor = randInt(4, 15);
+    const multi = factor >= 10 ? factor + 1 : factor;
     const answer = 25 * multi;
     return {
       problem: `25 × ${multi}`,
@@ -207,7 +188,8 @@ function generateMultiplicationTier1_30(): QuestionTemplate {
   }
 
   const tensBase = randInt(2, 3) * 10; // 20 or 30
-  const offset = randInt(-2, 2);
+  const offsets = tensBase === 30 ? [-2, -1] : [-2, -1, 1, 2];
+  const offset = offsets[randInt(0, offsets.length - 1)];
   const a = Math.max(18, tensBase + offset);
   const b = randInt(4, 9);
   const answer = a * b;
@@ -236,14 +218,14 @@ function generateMultiplicationTier1_100(): QuestionTemplate {
     const units = randInt(1, 8);
     const num = tens * 10 + units;
     const answer = num * 11;
-    const sum = tens + units;
+    const shifted = num * 10;
     return {
       problem: `${num} × 11`,
       answer,
       categoryId: "1–100 (Trik Kali 11)",
       categoryEn: "1–100 (11-Sandwich)",
-      explanationId: `${num} × 11 = ${answer}. Trik Sisipkan Jumlah: ${tens} + ${units} = ${sum}. Sisipkan ${sum} di antara ${tens} dan ${units} -> ${answer}.`,
-      explanationEn: `${num} × 11 = ${answer}. 11-Sandwich trick: ${tens} + ${units} = ${sum}. Sandwich ${sum} between ${tens} and ${units} -> ${answer}.`,
+      explanationId: `${num} × 11 = ${answer}. Kali 10, lalu tambah bilangan awal: ${shifted} + ${num} = ${answer}.`,
+      explanationEn: `${num} × 11 = ${answer}. Multiply by 10, then add the original number: ${shifted} + ${num} = ${answer}.`,
       difficulty: "Medium",
     };
   }
@@ -286,17 +268,17 @@ function generateMultiplicationTier1_100(): QuestionTemplate {
     };
   }
 
-  // Multiply by 50 or 25 or factors
-  const a = randInt(24, 76);
-  const b = 50;
+  const tens = randInt(3, 6) * 10;
+  const a = tens + randInt(1, 9);
+  const b = 25;
   const answer = a * b;
   return {
-    problem: `${a} × 50`,
+    problem: `${a} × ${b}`,
     answer,
-    categoryId: "1–100 (Kali 50)",
-    categoryEn: "1–100 (Times 50)",
-    explanationId: `${a} × 50 = ${answer}. Trik Kali 50: Bagi 2 lalu kali 100. (${a} ÷ 2 = ${a / 2}) × 100 = ${answer}.`,
-    explanationEn: `${a} × 50 = ${answer}. Times 50 shortcut: Halve then multiply by 100. (${a} ÷ 2 = ${a / 2}) × 100 = ${answer}.`,
+    categoryId: "1–100 (Kali 25)",
+    categoryEn: "1–100 (Times 25)",
+    explanationId: `${a} × 25 = ${answer}. Bagi 4 lalu kali 100: (${a} ÷ 4) × 100 = ${answer}.`,
+    explanationEn: `${a} × 25 = ${answer}. Divide by 4, then multiply by 100: (${a} ÷ 4) × 100 = ${answer}.`,
     difficulty: "Medium",
   };
 }
@@ -627,6 +609,36 @@ function generateAdditionTier(tier: ArithmeticTier): QuestionTemplate {
 }
 
 // -------------------------------------------------------------
+function generateRemainder(tier: ArithmeticTier): QuestionTemplate {
+  const divisor = randInt(4, Math.min(25, Number(tier.split("-")[1])));
+  const quotient = randInt(2, Math.min(30, Number(tier.split("-")[1])));
+  const answer = randInt(0, divisor - 1);
+  const dividend = divisor * quotient + answer;
+  return {
+    problem: `${dividend} ÷ ${divisor}`,
+    answer,
+    divisor,
+    categoryId: "Sisa bagi",
+    categoryEn: "Remainder",
+    explanationId: `${dividend} = ${divisor} × ${quotient} + ${answer}. Jadi sisanya ${answer}.`,
+    explanationEn: `${dividend} = ${divisor} × ${quotient} + ${answer}. The remainder is ${answer}.`,
+    difficulty: "Easy",
+  };
+}
+
+function generateZero(factor: number): QuestionTemplate {
+  const problem = Math.random() < 0.5 ? `${factor} × 0` : `0 × ${factor}`;
+  return {
+    problem,
+    answer: 0,
+    categoryId: "Perkalian nol",
+    categoryEn: "Multiplication by zero",
+    explanationId: `${problem} = 0. Bilangan apa pun yang dikali nol hasilnya nol.`,
+    explanationEn: `${problem} = 0. Any number multiplied by zero is zero.`,
+    difficulty: "Easy",
+  };
+}
+
 // MAIN GENERATOR EXPORT
 // -------------------------------------------------------------
 export function generateArithmeticQuestions(params: {
@@ -637,58 +649,76 @@ export function generateArithmeticQuestions(params: {
 }): Question[] {
   const { operation, tier, count, language = "id" } = params;
   const questions: Question[] = [];
-  const seenProblems = new Set<string>();
+  const seenProblems = new Map<string, number>();
+  const mixedOperations = ["multiplication", "subtraction", "division", "addition", "remainder", "zero"] as const;
+  let mixedRound = shuffleArray([...mixedOperations]);
+  const sessionCount = Number.isInteger(count) ? Math.min(100, Math.max(0, count)) : 0;
+  const fundamentals = Array.from({ length: 8 }, (_, index) => index + 2)
+    .flatMap((a) => Array.from({ length: 10 - a }, (_, index) => [a, a + index] as const));
+  let multiplicationDeck = shuffleArray(fundamentals);
+  let zeroDeck = shuffleArray(Array.from({ length: 100 }, (_, index) => index + 2));
 
-  for (let i = 0; i < count; i++) {
-    let currentOp = operation;
-    if (operation === "mixed") {
-      const ops: ArithmeticOperation[] = ["multiplication", "subtraction", "division", "addition"];
-      currentOp = ops[randInt(0, ops.length - 1)];
+  for (let i = 0; i < sessionCount; i++) {
+    if (i > 0 && i % mixedOperations.length === 0) {
+      mixedRound = shuffleArray([...mixedOperations]);
     }
+    const currentOp = operation === "mixed" ? mixedRound[i % mixedRound.length] : operation;
 
-    let template: QuestionTemplate | null = null;
-
-    // Retry loop to ensure distinct varied questions without repetitive duplicates
-    for (let attempt = 0; attempt < 25; attempt++) {
-      let candidate: QuestionTemplate;
-
+    const generate = (): QuestionTemplate => {
+      if (currentOp === "zero") {
+        if (!zeroDeck.length) zeroDeck = shuffleArray(Array.from({ length: 100 }, (_, index) => index + 2));
+        return generateZero(zeroDeck.pop()!);
+      }
+      if (currentOp === "remainder") return generateRemainder(tier);
       if (currentOp === "multiplication") {
-        if (tier === "1-10") candidate = generateMultiplicationTier1_10();
-        else if (tier === "1-20") candidate = generateMultiplicationTier1_20();
-        else if (tier === "1-30" || tier === "1-50") candidate = generateMultiplicationTier1_30();
-        else candidate = generateMultiplicationTier1_100();
-      } else if (currentOp === "subtraction") {
-        if (tier === "1-10" || tier === "1-20") candidate = generateSubtractionTier1_20();
-        else if (tier === "1-30" || tier === "1-50") candidate = generateSubtractionTier1_50();
-        else if (tier === "1-100") candidate = generateSubtractionTier1_100();
-        else candidate = generateSubtractionTier1_1000();
-      } else if (currentOp === "division") {
-        if (tier === "1-10") candidate = generateDivisionTier1_10();
-        else if (tier === "1-20") candidate = generateDivisionTier1_20();
-        else if (tier === "1-30" || tier === "1-50") candidate = generateDivisionTier1_50();
-        else candidate = generateDivisionTier1_100();
-      } else {
-        candidate = generateAdditionTier(tier);
+        if (tier === "1-10") {
+          if (!multiplicationDeck.length) multiplicationDeck = shuffleArray(fundamentals);
+          const [a, b] = multiplicationDeck.pop()!;
+          return Math.random() < 0.5 ? generateMultiplicationTier1_10(a, b) : generateMultiplicationTier1_10(b, a);
+        }
+        if (tier === "1-20") return generateMultiplicationTier1_20();
+        if (tier === "1-30" || tier === "1-50") return generateMultiplicationTier1_30();
+        return generateMultiplicationTier1_100();
       }
+      if (currentOp === "subtraction") {
+        if (tier === "1-10" || tier === "1-20") return generateSubtractionTier1_20();
+        if (tier === "1-30" || tier === "1-50") return generateSubtractionTier1_50();
+        if (tier === "1-100") return generateSubtractionTier1_100();
+        return generateSubtractionTier1_1000();
+      }
+      if (currentOp === "division") {
+        if (tier === "1-10") return generateDivisionTier1_10();
+        if (tier === "1-20") return generateDivisionTier1_20();
+        if (tier === "1-30" || tier === "1-50") return generateDivisionTier1_50();
+        return generateDivisionTier1_100();
+      }
+      return generateAdditionTier(tier);
+    };
 
-      if (!seenProblems.has(candidate.problem)) {
-        seenProblems.add(candidate.problem);
-        template = candidate;
-        break;
-      }
-      if (attempt === 24) {
-        template = candidate;
+    const problemKey = (candidate: QuestionTemplate) => {
+      const operands = candidate.problem.match(/(\d+) [×+] (\d+)/);
+      return operands
+        ? `${currentOp}:${[Number(operands[1]), Number(operands[2])].sort((a, b) => a - b).join(",")}`
+        : `${currentOp}:${candidate.problem}`;
+    };
+    let template = generate();
+    let key = problemKey(template);
+    if (currentOp !== "zero" && !(currentOp === "multiplication" && tier === "1-10")) {
+      for (let retry = 0; retry < 32 && seenProblems.has(key); retry++) {
+        const candidate = generate();
+        const candidateKey = problemKey(candidate);
+        if ((seenProblems.get(candidateKey) ?? -1) < (seenProblems.get(key) ?? -1)) {
+          template = candidate;
+          key = candidateKey;
+        }
       }
     }
+    seenProblems.set(key, i);
 
-    if (!template) {
-      template = generateMultiplicationTier1_10();
-    }
-
-    const options = generateDistractors(template.answer, currentOp);
-    const questionText = language === "id"
-      ? `Berapakah hasil dari ${template.problem}?`
-      : `What is ${template.problem}?`;
+    const options = generateDistractors(template.answer, template.divisor);
+    const questionText = currentOp === "remainder"
+      ? (language === "id" ? `Berapa sisa dari ${template.problem}?` : `What is the remainder of ${template.problem}?`)
+      : (language === "id" ? `Berapakah hasil dari ${template.problem}?` : `What is ${template.problem}?`);
 
     const explanation = language === "id" ? template.explanationId : template.explanationEn;
     const category = language === "id" ? template.categoryId : template.categoryEn;
@@ -701,6 +731,7 @@ export function generateArithmeticQuestions(params: {
       category,
       difficulty: template.difficulty,
       question: questionText,
+      expression: template.problem,
       options,
       answer: String(template.answer),
       explanation,
@@ -708,5 +739,5 @@ export function generateArithmeticQuestions(params: {
     });
   }
 
-  return shuffleArray(questions);
+  return questions;
 }

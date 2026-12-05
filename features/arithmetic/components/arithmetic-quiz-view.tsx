@@ -1,85 +1,71 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import {
-  Play,
-  Sliders,
-  Zap,
-  Timer,
-  CheckCircle2,
-  Brain,
-  HelpCircle,
-  Sparkles,
-  ArrowRight,
-  ShieldAlert,
-  ListOrdered,
-  PenLine,
-} from "lucide-react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { useRef, useState } from "react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
 import { useLanguage } from "@/components/providers/language-provider";
-import { LanguageToggle } from "@/components/layout/language-toggle";
-import {
-  ArithmeticOperation,
-  ArithmeticTier,
-  generateArithmeticQuestions,
-} from "../services/arithmetic-generator";
-import { ActiveQuizEngine, QuizInputMode } from "@/features/quiz/components/active-quiz-engine";
+import { ActiveQuizEngine, type QuizInputMode } from "@/features/quiz/components/active-quiz-engine";
 import { startQuizAttemptAction } from "@/features/quiz/actions/quiz-actions";
-import { Question } from "@/features/quiz/types";
-import { createClient } from "@/lib/supabase/client";
+import type { Question } from "@/features/quiz/types";
+import { generateArithmeticQuestions, type ArithmeticOperation, type ArithmeticTier } from "../services/arithmetic-generator";
 
-export interface ArithmeticQuizViewProps {
+interface ArithmeticQuizViewProps {
   initialOperation?: ArithmeticOperation;
   initialTier?: ArithmeticTier;
   initialMode?: QuizInputMode;
   onBackToOverview?: () => void;
 }
 
+interface Drill {
+  key: number;
+  questions: Question[];
+  attemptId: string | null;
+  localOnly: boolean;
+}
+
+const questionCounts = [5, 10, 15, 20, 30, 50, 75, 100];
+const optionClass = "flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-border px-2 text-center text-sm font-medium transition-colors hover:bg-muted peer-checked:border-primary peer-checked:bg-primary/10 peer-checked:text-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-ring";
+
 export function ArithmeticQuizView({
   initialOperation = "multiplication",
   initialTier = "1-10",
-  initialMode = "mcq",
+  initialMode = "direct",
   onBackToOverview,
 }: ArithmeticQuizViewProps) {
   const { language, t } = useLanguage();
+  const id = language === "id";
+  const [operation, setOperation] = useState(initialOperation);
+  const [tier, setTier] = useState(initialTier);
+  const [inputMode, setInputMode] = useState(initialMode);
+  const [questionCount, setQuestionCount] = useState(20);
+  const [seconds, setSeconds] = useState(0);
+  const [drill, setDrill] = useState<Drill | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState(false);
+  const launching = useRef(false);
+  const sessionNumber = useRef(0);
 
-  const [operation, setOperation] = useState<ArithmeticOperation>(initialOperation);
-  const [tier, setTier] = useState<ArithmeticTier>(initialTier);
-  const [inputMode, setInputMode] = useState<QuizInputMode>(initialMode);
-  const [questionCount, setQuestionCount] = useState<number>(10);
-  const [secondsPerQuestion, setSecondsPerQuestion] = useState<number>(10);
-  const [isUntimed, setIsUntimed] = useState<boolean>(false);
+  const operations: { value: ArithmeticOperation; label: string; symbol: string }[] = [
+    { value: "multiplication", label: t.arithmetic.multiplication, symbol: "×" },
+    { value: "division", label: t.arithmetic.division, symbol: "÷" },
+    { value: "subtraction", label: t.arithmetic.subtraction, symbol: "−" },
+    { value: "remainder", label: id ? "Sisa bagi" : "Remainder", symbol: "%" },
+    { value: "zero", label: id ? "Kali nol" : "Times zero", symbol: "×0" },
+    { value: "addition", label: t.arithmetic.addition, symbol: "+" },
+    { value: "mixed", label: id ? "Campuran" : "Mixed", symbol: "±" },
+  ];
 
-  const [isQuizActive, setIsQuizActive] = useState<boolean>(false);
-  const [activeQuestions, setActiveQuestions] = useState<Question[]>([]);
-  const [attemptId, setAttemptId] = useState<string | null>(null);
-  const [drillKey, setDrillKey] = useState<number>(Date.now());
-  const [userId, setUserId] = useState<string>("guest");
-  const [isLoading, setIsLoading] = useState<boolean>(false);
-
-  useEffect(() => {
-    const supabase = createClient();
-    supabase.auth.getUser().then((res) => {
-      const user = res.data?.user;
-      if (user) setUserId(user.id);
-    });
-  }, []);
-
-  // Sync props if changed from parent
-  useEffect(() => {
-    if (initialOperation) setOperation(initialOperation);
-    if (initialTier) setTier(initialTier);
-    if (initialMode) setInputMode(initialMode);
-  }, [initialOperation, initialTier, initialMode]);
-
-  // Adjust tier options based on selected operation
   const getTiersForOperation = (op: ArithmeticOperation): Array<{ id: ArithmeticTier; label: string; desc: string }> => {
+    if (op === "zero") return [];
+    if (op === "remainder" || op === "mixed") {
+      return [
+        { id: op === "mixed" ? "1-10" : "1-20", label: id ? "Dasar" : "Basic", desc: id ? "Angka lebih kecil" : "Smaller numbers" },
+        { id: "1-100", label: id ? "Lanjutan" : "Advanced", desc: id ? "Angka lebih besar" : "Larger numbers" },
+      ];
+    }
     if (op === "multiplication") {
       return [
-        { id: "1-10", label: t.arithmetic.tier1to10Title, desc: t.arithmetic.tier1to10Desc },
+        { id: "1-10", label: id ? "Dasar · Faktor 2–9" : "Foundation · Factors 2–9", desc: id ? "Latih 36 pasangan faktor. Sesi panjang mengacak ulang pasangan setelah semuanya muncul." : "Practice 36 factor pairs. Longer sessions reshuffle after every pair has appeared." },
         { id: "1-20", label: t.arithmetic.tier1to20Title, desc: t.arithmetic.tier1to20Desc },
         { id: "1-30", label: t.arithmetic.tier1to30Title, desc: t.arithmetic.tier1to30Desc },
         { id: "1-100", label: t.arithmetic.tier1to100Title, desc: t.arithmetic.tier1to100Desc },
@@ -109,335 +95,160 @@ export function ArithmeticQuizView({
     ];
   };
 
-  // Ensure selected tier is valid for current operation
   const availableTiers = getTiersForOperation(operation);
-  const isValidTier = availableTiers.some((tItem) => tItem.id === tier);
-  const activeTier = isValidTier ? tier : availableTiers[0].id;
+  const selectedTier = availableTiers.find((item) => item.id === tier) ?? availableTiers[0];
+  const activeTier = selectedTier?.id ?? "1-10";
+  const selectedOperation = operations.find((item) => item.value === operation);
 
-  const handleLaunchQuiz = async () => {
+  async function launch() {
+    if (launching.current) return;
+    launching.current = true;
     setIsLoading(true);
+    setError(false);
     try {
-      const generated = generateArithmeticQuestions({
-        operation,
-        tier: activeTier,
-        count: questionCount,
-        language,
+      const questions = generateArithmeticQuestions({ operation, tier: activeTier, count: questionCount, language });
+      if (questions.length !== questionCount) {
+        setError(true);
+        return;
+      }
+      const attempt = await startQuizAttemptAction(`mod-arithmetic-${operation}`, questions.length)
+        .catch(() => null);
+
+      setDrill({
+        key: ++sessionNumber.current,
+        questions,
+        attemptId: attempt?.attemptId ?? null,
+        localOnly: !attempt?.success,
       });
-
-      const attemptResult = await startQuizAttemptAction(
-        userId,
-        `mod-arithmetic-${operation}`,
-        generated.length
-      );
-
-      setAttemptId(attemptResult.attemptId);
-      setActiveQuestions(generated);
-      setDrillKey(Date.now());
-      setIsQuizActive(true);
+      window.scrollTo({ top: 0 });
+    } catch {
+      setError(true);
     } finally {
+      launching.current = false;
       setIsLoading(false);
     }
-  };
+  }
 
-  // Dynamically re-randomize questions when retrying the level
-  const handleRestartDrill = async () => {
-    setIsLoading(true);
-    try {
-      const freshQuestions = generateArithmeticQuestions({
-        operation,
-        tier: activeTier,
-        count: questionCount,
-        language,
-      });
+  const errorMessage = id ? "Soal belum berhasil disiapkan. Coba mulai lagi." : "Questions could not be prepared. Try starting again.";
 
-      const attemptResult = await startQuizAttemptAction(
-        userId,
-        `mod-arithmetic-${operation}`,
-        freshQuestions.length
-      );
-
-      setAttemptId(attemptResult.attemptId);
-      setActiveQuestions(freshQuestions);
-      setDrillKey(Date.now());
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  if (isQuizActive) {
+  if (drill) {
     return (
-      <div className="space-y-4">
-        <div className="flex items-center justify-between pb-2 border-b border-border/40">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setIsQuizActive(false)}
-            className="text-xs font-bold gap-1 text-muted-foreground hover:text-foreground"
-          >
-            ← {t.common.back} ({t.arithmetic.quizDrills})
-          </Button>
-
-          <LanguageToggle size="xs" />
-        </div>
-
+      <div className="mx-auto max-w-3xl space-y-4">
+        <Button type="button" variant="ghost" disabled={isLoading} className="-ml-3 gap-2 text-muted-foreground" onClick={() => setDrill(null)}>
+          <ArrowLeft className="size-4" />
+          {id ? "Pengaturan latihan" : "Practice settings"}
+        </Button>
+        {error && <p role="alert" className="text-sm text-destructive">{errorMessage}</p>}
+        {drill.localOnly && (
+          <p role="status" className="text-sm text-muted-foreground">
+            {id ? "Latihan tetap bisa dilanjutkan. Hasil sesi ini hanya tampil di perangkat ini." : "You can continue practicing. Results for this session are displayed on this device only."}
+          </p>
+        )}
         <ActiveQuizEngine
-          key={`arithmetic-drill-${attemptId || drillKey}`}
-          questions={activeQuestions}
-          secondsPerQuestion={isUntimed ? 9999 : secondsPerQuestion}
-          attemptId={attemptId}
-          userId={userId}
+          key={drill.key}
+          questions={drill.questions}
+          secondsPerQuestion={seconds || 9999}
+          attemptId={drill.attemptId}
           inputMode={inputMode}
-          onRestart={handleRestartDrill}
-          onExit={() => setIsQuizActive(false)}
+          onRestart={launch}
+          restarting={isLoading}
+          arithmetic
         />
       </div>
     );
   }
 
   return (
-    <div className="space-y-8 max-w-4xl mx-auto">
-      {/* Banner Card */}
-      <Card className="border-primary/50 bg-gradient-to-br from-card via-card to-primary/10 shadow-md">
-        <CardHeader className="p-6 sm:p-8 space-y-3">
-          <div className="flex items-center justify-between flex-wrap gap-2">
-            <Badge variant="default" className="gap-1.5 font-bold text-xs">
-              <Zap className="h-3.5 w-3.5 text-amber-500 fill-amber-500" />
-              {t.arithmetic.quizDrills}
-            </Badge>
-            <div className="flex items-center gap-2">
-              <LanguageToggle size="sm" />
+    <section className="mx-auto max-w-5xl">
+      <header className="mb-7 border-b border-border pb-6 sm:mb-9">
+        <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
+          {id ? "Latihan aritmatika" : "Arithmetic practice"}
+        </h1>
+        <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+          {id ? "Pilih operasi dan atur jumlah soal sesuai ritme latihanmu." : "Choose an operation and set the length of your practice session."}
+        </p>
+      </header>
+      <form className="grid items-start gap-6 lg:grid-cols-[1fr_19rem] lg:gap-8" onSubmit={(event) => {
+        event.preventDefault();
+        void launch();
+      }}>
+        <fieldset disabled={isLoading} className="min-w-0 space-y-6 rounded-xl border border-border bg-card p-4 sm:p-6">
+          <fieldset className="min-w-0">
+            <legend className="mb-3 text-sm font-semibold">{t.arithmetic.selectOperation}</legend>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {operations.map(({ value, label, symbol }) => (
+                <label key={value} className={value === "mixed" ? "col-span-full min-w-0" : "min-w-0"}>
+                  <input className="peer sr-only" type="radio" name="operation" value={value} checked={value === operation} onChange={() => {
+                    setOperation(value);
+                    setTier(getTiersForOperation(value)[0]?.id ?? "1-10");
+                  }} />
+                  <span className={`${optionClass} ${value === "mixed" ? "gap-2" : "min-h-20 flex-col gap-1"}`}>
+                    <span aria-hidden="true" className="font-mono text-xl text-primary">{symbol}</span>
+                    {label}
+                  </span>
+                </label>
+              ))}
             </div>
+            {operation === "multiplication" && <p className="mt-3 text-sm text-muted-foreground">{id ? "Faktor 0, 1, dan kelipatan 10 dilewati." : "Factors of 0, 1, and multiples of 10 are skipped."}</p>}
+          </fieldset>
+
+          {selectedTier && (
+            <div className="border-t border-border pt-5">
+              <label htmlFor="arithmetic-tier" className="text-sm font-semibold">{id ? "Tingkat kesulitan" : "Difficulty"}</label>
+              <select id="arithmetic-tier" value={activeTier} onChange={(event) => {
+                const next = availableTiers.find((item) => item.id === event.target.value);
+                if (next) setTier(next.id);
+              }} className="mt-2 min-h-11 w-full rounded-lg border border-border bg-background px-3 text-sm">
+                {availableTiers.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
+              </select>
+              <p className="mt-2 text-sm text-muted-foreground">{selectedTier.desc}</p>
+            </div>
+          )}
+
+          <fieldset className="min-w-0 border-t border-border pt-5">
+            <legend className="sr-only">{t.quiz.inputModeLabel}</legend>
+            <p aria-hidden="true" className="mb-3 text-sm font-semibold">{t.quiz.inputModeLabel}</p>
+            <div className="grid grid-cols-2 gap-2">
+              {(["direct", "mcq"] as const).map((value) => (
+                <label key={value}>
+                  <input className="peer sr-only" type="radio" name="inputMode" value={value} checked={value === inputMode} onChange={() => setInputMode(value)} />
+                  <span className={optionClass}>{value === "direct" ? (id ? "Ketik jawaban" : "Type an answer") : (id ? "Pilihan ganda" : "Multiple choice")}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        </fieldset>
+
+        <fieldset disabled={isLoading} className="min-w-0 space-y-5 rounded-xl border border-border bg-card p-4 sm:p-6">
+          <fieldset>
+            <legend className="mb-3 text-sm font-semibold">{t.arithmetic.questionCount}</legend>
+            <div className="grid grid-cols-4 gap-2">
+              {questionCounts.map((count) => (
+                <label key={count}>
+                  <input className="peer sr-only" type="radio" name="count" value={count} checked={count === questionCount} onChange={() => setQuestionCount(count)} />
+                  <span className={`${optionClass} tabular-nums`}>{count}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <div>
+            <label htmlFor="arithmetic-timer" className="text-sm font-semibold">{t.arithmetic.timerPerQuestion}</label>
+            <select id="arithmetic-timer" value={seconds} onChange={(event) => setSeconds(Number(event.target.value))} className="mt-2 min-h-11 w-full rounded-lg border border-border bg-background px-3 text-sm">
+              <option value={0}>{id ? "Tanpa batas waktu" : "Untimed"}</option>
+              {[5, 10, 15].map((value) => <option key={value} value={value}>{value} {id ? "detik" : "seconds"}</option>)}
+            </select>
           </div>
-
-          <CardTitle className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-            {t.arithmetic.quizReadyTitle}
-          </CardTitle>
-          <CardDescription className="text-sm leading-relaxed max-w-2xl">
-            {t.arithmetic.quizReadyDesc}
-          </CardDescription>
-        </CardHeader>
-      </Card>
-
-      {/* Configuration Form */}
-      <Card className="border-border/80 bg-card shadow-sm">
-        <CardHeader className="p-6 pb-4">
-          <CardTitle className="text-lg font-extrabold flex items-center gap-2">
-            <Sliders className="h-5 w-5 text-primary" />
-            {t.quiz.configureSession}
-          </CardTitle>
-          <CardDescription className="text-xs">
-            {t.quiz.targetTopic}
-          </CardDescription>
-        </CardHeader>
-
-        <CardContent className="p-6 pt-2 space-y-6">
-          {/* 1. Operation Selector */}
-          <div className="space-y-2.5">
-            <Label className="text-xs font-extrabold uppercase tracking-wider text-muted-foreground">
-              1. {t.arithmetic.selectOperation}
-            </Label>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              {(
-                [
-                  { id: "multiplication", label: t.arithmetic.multiplication, icon: Zap, color: "text-amber-500" },
-                  { id: "subtraction", label: t.arithmetic.subtraction, icon: Sliders, color: "text-rose-500" },
-                  { id: "division", label: t.arithmetic.division, icon: Brain, color: "text-blue-500" },
-                  { id: "addition", label: t.arithmetic.addition, icon: Sparkles, color: "text-emerald-500" },
-                ] as const
-              ).map((opItem) => {
-                const Icon = opItem.icon;
-                const isSelected = operation === opItem.id;
-                return (
-                  <Button
-                    key={opItem.id}
-                    type="button"
-                    variant={isSelected ? "default" : "outline"}
-                    onClick={() => {
-                      setOperation(opItem.id);
-                      const newAvailable = getTiersForOperation(opItem.id);
-                      setTier(newAvailable[0].id);
-                    }}
-                    className="flex flex-col items-center justify-center h-auto py-3 gap-1.5 text-xs font-bold"
-                  >
-                    <Icon className={`h-4 w-4 ${isSelected ? "text-primary-foreground" : opItem.color}`} />
-                    <span>{opItem.label}</span>
-                  </Button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* 2. Progressive Tier Selector */}
-          <div className="space-y-2.5">
-            <Label className="text-xs font-extrabold uppercase tracking-wider text-muted-foreground">
-              2. {t.arithmetic.selectTier}
-            </Label>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {availableTiers.map((tItem) => {
-                const isSelected = activeTier === tItem.id;
-                return (
-                  <button
-                    key={tItem.id}
-                    type="button"
-                    onClick={() => setTier(tItem.id)}
-                    className={`p-4 rounded-xl border text-left transition-all flex flex-col justify-between gap-2 cursor-pointer ${
-                      isSelected
-                        ? "border-primary bg-primary/10 shadow-xs ring-1 ring-primary/40"
-                        : "border-border/80 bg-muted/20 hover:border-primary/50"
-                    }`}
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <span className="text-xs font-extrabold text-foreground">{tItem.label}</span>
-                      {isSelected && (
-                        <CheckCircle2 className="h-4 w-4 text-primary shrink-0 mt-0.5" />
-                      )}
-                    </div>
-                    <p className="text-[11px] text-muted-foreground leading-relaxed">
-                      {tItem.desc}
-                    </p>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* 3. Answering Format Selector (MCQ vs Direct Active Recall / Essay) */}
-          <div className="space-y-2.5 pt-2 border-t border-border/40">
-            <Label className="text-xs font-extrabold uppercase tracking-wider text-muted-foreground">
-              3. {t.quiz.inputModeLabel}
-            </Label>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <button
-                type="button"
-                onClick={() => setInputMode("mcq")}
-                className={`p-4 rounded-xl border text-left transition-all flex flex-col justify-between gap-2.5 cursor-pointer ${
-                  inputMode === "mcq"
-                    ? "border-primary bg-primary/10 shadow-xs ring-1 ring-primary/40"
-                    : "border-border/80 bg-muted/20 hover:border-primary/50"
-                }`}
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <div className="p-1.5 rounded-lg bg-primary/10 text-primary">
-                      <ListOrdered className="h-4 w-4" />
-                    </div>
-                    <span className="text-xs font-extrabold text-foreground">{t.quiz.modeMCQ}</span>
-                  </div>
-                  {inputMode === "mcq" && (
-                    <CheckCircle2 className="h-4 w-4 text-primary shrink-0 mt-0.5" />
-                  )}
-                </div>
-                <p className="text-[11px] text-muted-foreground leading-relaxed">
-                  {t.quiz.modeMCQDesc}
-                </p>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setInputMode("direct")}
-                className={`p-4 rounded-xl border text-left transition-all flex flex-col justify-between gap-2.5 cursor-pointer ${
-                  inputMode === "direct"
-                    ? "border-primary bg-primary/10 shadow-xs ring-1 ring-primary/40"
-                    : "border-border/80 bg-muted/20 hover:border-primary/50"
-                }`}
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <div className="p-1.5 rounded-lg bg-primary/10 text-primary">
-                      <PenLine className="h-4 w-4" />
-                    </div>
-                    <span className="text-xs font-extrabold text-foreground">{t.quiz.modeDirect}</span>
-                  </div>
-                  {inputMode === "direct" && (
-                    <CheckCircle2 className="h-4 w-4 text-primary shrink-0 mt-0.5" />
-                  )}
-                </div>
-                <p className="text-[11px] text-muted-foreground leading-relaxed">
-                  {t.quiz.modeDirectDesc}
-                </p>
-              </button>
-            </div>
-          </div>
-
-          {/* 4. Question Count & Timer Preset */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-2 border-t border-border/40">
-            {/* Question Count */}
-            <div className="space-y-2">
-              <Label className="text-xs font-extrabold uppercase tracking-wider text-muted-foreground">
-                4. {t.arithmetic.questionCount}
-              </Label>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                {[5, 10, 15, 20].map((cnt) => (
-                  <Button
-                    key={cnt}
-                    type="button"
-                    variant={questionCount === cnt ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => setQuestionCount(cnt)}
-                    className="font-bold text-xs touch-tap"
-                  >
-                    {cnt} {t.common.questions}
-                  </Button>
-                ))}
-              </div>
-            </div>
-
-            {/* Timer per question */}
-            <div className="space-y-2">
-              <Label className="text-xs font-extrabold uppercase tracking-wider text-muted-foreground">
-                5. {t.arithmetic.timerPerQuestion}
-              </Label>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                {[
-                  { sec: 5, label: language === "id" ? "5 dtk (Blitz)" : "5s (Blitz)" },
-                  { sec: 10, label: language === "id" ? "10 dtk (Normal)" : "10s (Normal)" },
-                  { sec: 15, label: language === "id" ? "15 dtk (Santai)" : "15s (Relaxed)" },
-                  { sec: 0, label: language === "id" ? "Tanpa Waktu" : "Untimed" },
-                ].map((item) => {
-                  const isCurrent = (item.sec === 0 && isUntimed) || (!isUntimed && secondsPerQuestion === item.sec);
-                  return (
-                    <Button
-                      key={item.sec}
-                      type="button"
-                      variant={isCurrent ? "default" : "outline"}
-                      size="sm"
-                      onClick={() => {
-                        if (item.sec === 0) {
-                          setIsUntimed(true);
-                        } else {
-                          setIsUntimed(false);
-                          setSecondsPerQuestion(item.sec);
-                        }
-                      }}
-                      className="font-bold text-xs touch-tap"
-                    >
-                      {item.label}
-                    </Button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-
-          {/* Start CTA */}
-          <div className="pt-4 border-t border-border/40 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="text-xs text-muted-foreground flex items-center gap-1.5">
-              <HelpCircle className="h-4 w-4 text-primary shrink-0" />
-              <span>{t.quiz.keyboardTip}</span>
-            </div>
-
-            <Button
-              size="lg"
-              onClick={handleLaunchQuiz}
-              disabled={isLoading}
-              className="w-full sm:w-auto gap-2 font-extrabold shadow-md text-sm px-6 h-12 touch-tap"
-            >
-              <Play className="h-4 w-4 fill-current" />
-              {isLoading ? t.common.loading : t.arithmetic.startQuiz}
+          <div className="space-y-3 border-t border-border pt-4">
+            <p className="text-sm text-muted-foreground">{selectedOperation?.label} · {questionCount} {t.common.questions}</p>
+            {error && <p role="alert" className="text-sm text-destructive">{errorMessage}</p>}
+            <Button type="submit" size="lg" className="min-h-12 w-full justify-between">
+              {isLoading ? t.common.loading : (id ? "Mulai latihan" : "Start practice")}
+              <ArrowRight className="size-4" />
             </Button>
           </div>
-        </CardContent>
-      </Card>
-    </div>
+        </fieldset>
+      </form>
+      {onBackToOverview && <Button variant="link" onClick={onBackToOverview} className="mt-4 px-0 text-muted-foreground">{id ? "Lihat materi dan rumus" : "Browse lessons and formulas"}</Button>}
+    </section>
   );
 }

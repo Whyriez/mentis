@@ -5,6 +5,7 @@ export interface Question {
   category: string;
   difficulty: "Easy" | "Medium" | "Hard";
   question: string;
+  expression?: string;
   options: string[];
   answer: string;
   explanation: string;

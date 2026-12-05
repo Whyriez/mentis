@@ -28,14 +28,19 @@ interface QuizResultViewProps {
   records: UserAnswerRecord[];
   totalQuestions: number;
   onRestart: () => void;
+  restarting?: boolean;
+  arithmetic?: boolean;
 }
 
 export function QuizResultView({
   records,
   totalQuestions,
   onRestart,
+  restarting = false,
+  arithmetic = false,
 }: QuizResultViewProps) {
   const { language, t } = useLanguage();
+  const [mistakesOnly, setMistakesOnly] = React.useState(arithmetic);
   const [expandedIdx, setExpandedIdx] = React.useState<number | null>(null);
 
   const correctCount = records.filter((r) => r.isCorrect).length;
@@ -59,7 +64,8 @@ export function QuizResultView({
   return (
     <div className="space-y-8 pb-12 max-w-4xl mx-auto">
       {/* Top Banner */}
-      <Card className="border-border/80 bg-gradient-to-br from-card via-card to-primary/5 p-6 shadow-md text-center">
+      <Card className={arithmetic ? "border-border bg-card p-6 shadow-none" : "border-border/80 bg-gradient-to-br from-card via-card to-primary/5 p-6 shadow-md text-center"}>
+        {!arithmetic && <>
         <div className="mx-auto w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary mb-3">
           <Award className="h-6 w-6" />
         </div>
@@ -67,6 +73,7 @@ export function QuizResultView({
         <Badge variant={tierColor as "default" | "secondary" | "destructive" | "outline" | "accent" | "amber"} className="mb-2">
           {performanceTier}
         </Badge>
+        </>}
 
         <h1 className="text-3xl font-extrabold tracking-tight">{t.quiz.completeTitle}</h1>
         <p className="text-xs text-muted-foreground mt-1">
@@ -100,10 +107,20 @@ export function QuizResultView({
 
       {/* Answer Breakdown & Explanations */}
       <div className="space-y-4">
-        <h3 className="text-lg font-bold">{t.quiz.detailedBreakdown}</h3>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg font-semibold">{t.quiz.detailedBreakdown}</h2>
+          {arithmetic && (
+            <label className="flex min-h-10 cursor-pointer items-center gap-2 text-sm">
+              <input type="checkbox" checked={mistakesOnly} onChange={(event) => setMistakesOnly(event.target.checked)} />
+              {language === "id" ? "Jawaban salah saja" : "Incorrect answers only"}
+            </label>
+          )}
+        </div>
+        {mistakesOnly && wrongCount === 0 && <p className="text-sm text-muted-foreground">{language === "id" ? "Semua jawaban benar." : "All answers were correct."}</p>}
 
         <div className="space-y-3">
           {records.map((rec, idx) => {
+            if (mistakesOnly && rec.isCorrect) return null;
             const isExpanded = expandedIdx === idx;
             const timeSec = (rec.timeTakenMs / 1000).toFixed(1);
 
@@ -114,8 +131,10 @@ export function QuizResultView({
                   rec.isCorrect ? "border-l-4 border-l-emerald-500" : "border-l-4 border-l-destructive"
                 }`}
               >
-                <div
-                  className="p-4 flex items-center justify-between cursor-pointer"
+                <button
+                  type="button"
+                  aria-expanded={isExpanded}
+                  className="flex w-full cursor-pointer items-center justify-between gap-2 p-4 text-left"
                   onClick={() => setExpandedIdx(isExpanded ? null : idx)}
                 >
                   <div className="flex items-center gap-3">
@@ -127,7 +146,7 @@ export function QuizResultView({
 
                     <div>
                       <div className="text-xs font-bold text-muted-foreground">{t.quiz.questionCounter} {idx + 1}</div>
-                      <h4 className="text-sm font-semibold text-foreground">{rec.question.question}</h4>
+                      <span className="block text-sm font-semibold text-foreground">{rec.question.question}</span>
                     </div>
                   </div>
 
@@ -139,7 +158,7 @@ export function QuizResultView({
                       <ChevronDown className="h-4 w-4 text-muted-foreground" />
                     )}
                   </div>
-                </div>
+                </button>
 
                 {isExpanded && (
                   <div className="px-4 pb-4 pt-2 border-t border-border/40 bg-muted/20 space-y-3">
@@ -170,16 +189,16 @@ export function QuizResultView({
 
       {/* Action Navigation */}
       <div className="pt-4 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-3">
-        <Link href="/arithmetic" className="w-full sm:w-auto">
+        {!arithmetic && <Link href="/arithmetic" className="w-full sm:w-auto">
           <Button variant="outline" className="w-full sm:w-auto h-12 sm:h-10 gap-2 font-semibold touch-tap">
             <BookOpen className="h-4 w-4" />
             {t.quiz.backToArithmetic}
           </Button>
-        </Link>
+        </Link>}
 
-        <Button onClick={onRestart} size="lg" className="w-full sm:w-auto h-12 gap-2 font-bold shadow-md touch-tap">
+        <Button onClick={onRestart} disabled={restarting} size="lg" className="w-full sm:w-auto h-12 gap-2 font-bold shadow-md touch-tap">
           <RotateCcw className="h-4 w-4" />
-          {t.quiz.restartBtn}
+          {restarting ? t.common.loading : t.quiz.restartBtn}
         </Button>
       </div>
     </div>

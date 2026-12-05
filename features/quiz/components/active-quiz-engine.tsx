@@ -28,21 +28,23 @@ interface ActiveQuizEngineProps {
   questions: Question[];
   secondsPerQuestion: number;
   attemptId?: string | null;
-  userId?: string;
   inputMode?: QuizInputMode;
   onExit?: () => void;
   onRestart?: () => void;
+  arithmetic?: boolean;
+  restarting?: boolean;
 }
 
 export function ActiveQuizEngine({
   questions,
   secondsPerQuestion,
   attemptId,
-  userId,
   inputMode = "mcq",
   onRestart,
+  arithmetic = false,
+  restarting = false,
 }: ActiveQuizEngineProps) {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const [currentIndex, setCurrentIndex] = useState(0);
   const isUntimed = secondsPerQuestion >= 9999;
   const [timeLeft, setTimeLeft] = useState(isUntimed ? 0 : secondsPerQuestion);
@@ -53,26 +55,51 @@ export function ActiveQuizEngine({
   // Direct typing state
   const [typedAnswer, setTypedAnswer] = useState<string>("");
   const inputRef = useRef<HTMLInputElement>(null);
-  const startTimeRef = useRef<number>(0);
+  const runningSince = useRef(0);
+  const elapsedBeforePause = useRef(0);
+  const lastAnsweredIndex = useRef(-1);
+  const [saveStatus, setSaveStatus] = useState<"idle" | "saving" | "failed">("idle");
+
+  const elapsedTime = useCallback(() => elapsedBeforePause.current +
+    (runningSince.current ? performance.now() - runningSince.current : 0), []);
+
+  function togglePause() {
+    if (isPaused) {
+      runningSince.current = performance.now();
+    } else {
+      elapsedBeforePause.current = elapsedTime();
+      runningSince.current = 0;
+    }
+    setIsPaused(!isPaused);
+  }
 
   useEffect(() => {
-    startTimeRef.current = Date.now();
+    runningSince.current = performance.now();
     if (inputMode === "direct") {
       // Auto-focus input on next question
       const timer = setTimeout(() => {
-        inputRef.current?.focus();
+        inputRef.current?.focus({ preventScroll: true });
       }, 50);
       return () => clearTimeout(timer);
     }
   }, [currentIndex, inputMode]);
+
+  useEffect(() => {
+    if (!isPaused && !isFinished && inputMode === "direct") inputRef.current?.focus({ preventScroll: true });
+  }, [isPaused, isFinished, inputMode]);
 
   const currentQuestion = questions[currentIndex];
 
   // Handle answer selection / submission
   const handleSelectAnswer = useCallback(
     async (option: string | null) => {
-      const timeTakenMs = Date.now() - (startTimeRef.current || Date.now());
-      const isCorrect = option !== null && option.trim() === currentQuestion.answer.trim();
+      if (!currentQuestion || isPaused || lastAnsweredIndex.current >= currentIndex) return;
+      lastAnsweredIndex.current = currentIndex;
+      const elapsed = Math.round(elapsedTime());
+      if (!isUntimed && elapsed >= secondsPerQuestion * 1000) option = null;
+      const timeTakenMs = isUntimed ? elapsed : Math.min(elapsed, secondsPerQuestion * 1000);
+      const normalized = arithmetic && inputMode === "direct" && option !== null ? String(Number(option)) : option?.trim();
+      const isCorrect = option !== null && normalized === currentQuestion.answer.trim();
 
       const record: UserAnswerRecord = {
         question: currentQuestion,
@@ -88,57 +115,57 @@ export function ActiveQuizEngine({
         setCurrentIndex((prev) => prev + 1);
         setTypedAnswer("");
         setTimeLeft(isUntimed ? 0 : secondsPerQuestion);
-        startTimeRef.current = Date.now();
+        elapsedBeforePause.current = 0;
+        runningSince.current = performance.now();
       } else {
         setIsFinished(true);
-        // Persist quiz results to Supabase backend asynchronously
-        await submitQuizAttemptAction({
-          userId,
-          attemptId,
-          moduleId: currentQuestion.moduleId,
-          lessonId: currentQuestion.lessonId,
-          records: updatedRecords,
-        });
+        if (!arithmetic || (attemptId && !attemptId.startsWith("guest-session"))) {
+          setSaveStatus("saving");
+          try {
+            const result = await submitQuizAttemptAction({
+              attemptId,
+              moduleId: currentQuestion.moduleId,
+              lessonId: currentQuestion.lessonId,
+              records: updatedRecords,
+            });
+            setSaveStatus(result.success ? "idle" : "failed");
+          } catch {
+            setSaveStatus("failed");
+          }
+        }
       }
     },
-    [currentQuestion, currentIndex, questions.length, records, secondsPerQuestion, isUntimed, userId, attemptId]
+    [currentQuestion, currentIndex, questions.length, records, secondsPerQuestion, isUntimed, attemptId, elapsedTime, isPaused, arithmetic, inputMode]
   );
 
   // Submit direct typed answer
   const handleSubmitDirectAnswer = useCallback(() => {
     const trimmed = typedAnswer.trim();
-    if (!trimmed) return;
+    if (!/^-?\d+$/.test(trimmed)) return;
     handleSelectAnswer(trimmed);
   }, [typedAnswer, handleSelectAnswer]);
 
   // Timer effect (countdown or stopwatch for untimed)
   useEffect(() => {
-    if (isPaused || isFinished) return;
-
-    if (isUntimed) {
-      const timer = setInterval(() => {
-        setTimeLeft((prev) => prev + 1);
-      }, 1000);
-      return () => clearInterval(timer);
-    }
-
-    if (timeLeft <= 0) {
-      handleSelectAnswer(null); // Time expired
-      return;
-    }
+    if (isPaused || isFinished || !currentQuestion) return;
 
     const timer = setInterval(() => {
-      setTimeLeft((prev) => prev - 1);
-    }, 1000);
+      const elapsed = elapsedTime();
+      const remaining = secondsPerQuestion * 1000 - elapsed;
+      setTimeLeft(isUntimed ? Math.floor(elapsed / 1000) : Math.max(0, Math.ceil(remaining / 1000)));
+      if (!isUntimed && remaining <= 0) void handleSelectAnswer(null);
+    }, 100);
 
     return () => clearInterval(timer);
-  }, [timeLeft, isPaused, isFinished, isUntimed, handleSelectAnswer]);
+  }, [currentQuestion, elapsedTime, isPaused, isFinished, isUntimed, secondsPerQuestion, handleSelectAnswer]);
 
   // Keyboard shortcuts: 1-4 for MCQ only
   useEffect(() => {
-    if (isPaused || isFinished || inputMode === "direct") return;
+    if (!currentQuestion || isPaused || isFinished || inputMode === "direct") return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.repeat || e.isComposing || e.ctrlKey || e.altKey || e.metaKey ||
+        (e.target instanceof HTMLElement && (e.target.isContentEditable || e.target.closest("input, textarea, select")))) return;
       const key = e.key.toUpperCase();
       let selectedIdx = -1;
 
@@ -157,30 +184,49 @@ export function ActiveQuizEngine({
   }, [isPaused, isFinished, inputMode, currentQuestion, handleSelectAnswer]);
 
   const handleRestart = () => {
+    if (arithmetic && onRestart) {
+      onRestart();
+      return;
+    }
+    lastAnsweredIndex.current = -1;
+    elapsedBeforePause.current = 0;
     setCurrentIndex(0);
     setRecords([]);
     setIsFinished(false);
     setIsPaused(false);
     setTypedAnswer("");
     setTimeLeft(isUntimed ? 0 : secondsPerQuestion);
-    startTimeRef.current = Date.now();
+    runningSince.current = performance.now();
     if (onRestart) {
       onRestart();
     }
   };
 
+  if (!currentQuestion) {
+    return <p role="status">{language === "id" ? "Soal belum tersedia." : "No questions available."}</p>;
+  }
+
   if (isFinished) {
     return (
+      <>
+      {saveStatus !== "idle" && (
+        <p role="status" className="text-sm text-muted-foreground">
+          {saveStatus === "saving" ? t.common.loading : language === "id" ? "Hasil sesi belum tersimpan ke akun." : "This session’s results could not be saved to your account."}
+        </p>
+      )}
       <QuizResultView
         records={records}
         totalQuestions={questions.length}
         onRestart={handleRestart}
+        restarting={restarting || saveStatus === "saving"}
+        arithmetic={arithmetic}
       />
+      </>
     );
   }
 
   const progressPercent = Math.round(
-    ((currentIndex + 1) / questions.length) * 100
+    ((arithmetic ? currentIndex : currentIndex + 1) / questions.length) * 100
   );
 
   let timerColorClass = "text-emerald-500 border-emerald-500/30 bg-emerald-500/10";
@@ -197,7 +243,7 @@ export function ActiveQuizEngine({
     <div className="space-y-6 max-w-3xl mx-auto pb-12">
       {/* Top Header Bar: Question Counter & Timer */}
       <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 p-3.5 sm:p-4 rounded-xl border border-border bg-card shadow-xs">
-        <div className="space-y-1">
+        <div className={arithmetic ? "min-w-0 flex-1 space-y-1.5" : "space-y-1"}>
           <div className="flex items-center gap-2 flex-wrap">
             <Badge variant="outline" className="text-xs font-semibold">
               {t.quiz.questionCounter} {currentIndex + 1} / {questions.length}
@@ -206,7 +252,7 @@ export function ActiveQuizEngine({
               {currentQuestion.category}
             </Badge>
           </div>
-          <Progress value={progressPercent} className="h-1.5 w-28 sm:w-48 mt-1.5" />
+          <Progress aria-label={t.quiz.questionCounter} value={progressPercent} className={arithmetic ? "mt-1.5 h-1.5 w-full" : "mt-1.5 h-1.5 w-28 sm:w-48"} />
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
@@ -214,13 +260,16 @@ export function ActiveQuizEngine({
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-bold font-mono transition-colors ${timerColorClass}`}
           >
             <Timer className="h-4 w-4" />
-            <span>{isUntimed ? `${timeLeft} ${t.common.secondsShort} (${t.common.practicing})` : `${timeLeft} ${t.common.secondsShort}`}</span>
+            <span>{isUntimed && arithmetic
+              ? (language === "id" ? "Tanpa batas" : "Untimed")
+              : isUntimed ? `${timeLeft} ${t.common.secondsShort} (${t.common.practicing})` : `${timeLeft} ${t.common.secondsShort}`}</span>
           </div>
 
           <Button
             variant="ghost"
             size="icon"
-            onClick={() => setIsPaused(!isPaused)}
+            onClick={togglePause}
+            aria-label={isPaused ? t.common.resume : t.common.pause}
             title={isPaused ? t.common.resume : t.common.pause}
             className="touch-tap"
           >
@@ -237,17 +286,17 @@ export function ActiveQuizEngine({
           <p className="text-sm text-muted-foreground max-w-sm mx-auto">
             {t.quiz.pausedDesc}
           </p>
-          <Button onClick={() => setIsPaused(false)} size="lg" className="gap-2 font-bold shadow-md">
+          <Button onClick={togglePause} size="lg" className="gap-2 font-bold shadow-md">
             <Play className="h-4 w-4 fill-current" />
             {t.quiz.resumeBtn}
           </Button>
         </Card>
       ) : (
         /* Active Question Card */
-        <Card className="border-border/80 bg-card shadow-md">
+        <Card className={arithmetic ? "border-border bg-card shadow-none" : "border-border/80 bg-card shadow-md"}>
           <CardHeader className="space-y-2 pb-4">
             <div className="flex justify-between items-center text-xs text-muted-foreground font-medium">
-              <span>
+              <span hidden={arithmetic}>
                 {t.common.difficulty}:{" "}
                 {currentQuestion.difficulty === "Easy"
                   ? t.common.easy
@@ -267,9 +316,24 @@ export function ActiveQuizEngine({
                 </span>
               )}
             </div>
-            <CardTitle className="text-2xl sm:text-3xl font-extrabold text-foreground pt-2">
-              {currentQuestion.question}
-            </CardTitle>
+            {arithmetic ? (
+              <h1 className="break-words pt-2 text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
+                {currentQuestion.expression ? (
+                  <>
+                    <span className="block text-sm font-medium tracking-normal text-muted-foreground">
+                      {currentQuestion.moduleId === "mod-arithmetic-remainder"
+                        ? (language === "id" ? "Berapa sisa pembagiannya?" : "What is the remainder?")
+                        : (language === "id" ? "Berapa hasilnya?" : "What is the result?")}
+                    </span>
+                    <span className="mt-2 block text-4xl tabular-nums sm:text-5xl">{currentQuestion.expression}</span>
+                  </>
+                ) : currentQuestion.question}
+              </h1>
+            ) : (
+              <CardTitle className="text-2xl sm:text-3xl font-extrabold text-foreground pt-2">
+                {currentQuestion.question}
+              </CardTitle>
+            )}
           </CardHeader>
 
           <CardContent className="space-y-6">
@@ -282,11 +346,13 @@ export function ActiveQuizEngine({
                       ref={inputRef}
                       type="text"
                       inputMode="numeric"
+                      aria-label={t.quiz.typeAnswerPlaceholder}
+                      autoComplete="off"
                       pattern="[0-9]*"
                       value={typedAnswer}
                       onChange={(e) => setTypedAnswer(e.target.value.replace(/[^0-9-]/g, ""))}
                       onKeyDown={(e) => {
-                        if (e.key === "Enter") {
+                        if (e.key === "Enter" && !e.repeat && !e.nativeEvent.isComposing) {
                           e.preventDefault();
                           handleSubmitDirectAnswer();
                         }
@@ -314,7 +380,7 @@ export function ActiveQuizEngine({
                     type="button"
                     size="lg"
                     onClick={handleSubmitDirectAnswer}
-                    disabled={!typedAnswer.trim()}
+                    disabled={!/^-?\d+$/.test(typedAnswer.trim())}
                     className="h-14 px-7 gap-2 text-base font-bold shadow-md cursor-pointer shrink-0 touch-tap"
                   >
                     <Send className="h-4 w-4" />
@@ -323,7 +389,7 @@ export function ActiveQuizEngine({
                 </div>
 
                 {/* Tactile Virtual Numpad */}
-                <div className="max-w-xs mx-auto pt-2 space-y-2">
+                <div className={arithmetic ? "mx-auto max-w-xs space-y-2 pt-2 sm:hidden" : "mx-auto max-w-xs space-y-2 pt-2"}>
                   <div className="grid grid-cols-3 gap-2">
                     {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((digit) => (
                       <button
@@ -384,7 +450,7 @@ export function ActiveQuizEngine({
                   {currentQuestion.options.map((opt, idx) => (
                     <button
                       key={idx}
-                      onClick={() => handleSelectAnswer(opt)}
+                      onClick={(event) => { if (event.detail < 2) void handleSelectAnswer(opt); }}
                       className="p-4 rounded-xl border border-border/80 bg-card hover:border-primary hover:bg-primary/5 transition-all text-left flex items-center justify-between group cursor-pointer shadow-2xs touch-tap active:scale-[0.98]"
                     >
                       <div className="flex items-center gap-3">

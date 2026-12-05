@@ -63,6 +63,16 @@ export class QuizRepository {
     if (isUuid) return moduleId;
 
     const cleanSlug = moduleId.replace(/^mod-arithmetic-/, "").replace(/^mod-/, "");
+    if (/^mod-arithmetic-(remainder|zero|mixed)$/.test(moduleId)) {
+      const { data: arithmeticModule } = await supabase
+        .from("modules")
+        .select("id")
+        .eq("slug", "mental-math-speed")
+        .maybeSingle();
+
+      return arithmeticModule?.id ?? null;
+    }
+
     const { data: mod } = await supabase
       .from("modules")
       .select("id")
