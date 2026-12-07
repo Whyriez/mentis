@@ -33,12 +33,12 @@ export default async function AnalyticsPage() {
   return (
     <div className="space-y-8 pb-12">
       {/* Top Header */}
-      <div className="space-y-2">
+      <div className="mentis-page-header space-y-2">
         <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary">
           <BarChart3 className="h-4 w-4" />
           <span>Learning Analytics & Diagnostics</span>
         </div>
-        <h1 className="text-3xl font-extrabold tracking-tight">Performance Dashboard</h1>
+        <h1 className="mentis-heading">Performance Dashboard</h1>
         <p className="text-muted-foreground text-sm max-w-2xl">
           Comprehensive mental speed metrics, accuracy progression trends, readiness scores, and weakness detection.
         </p>
@@ -49,23 +49,23 @@ export default async function AnalyticsPage() {
         <div className="p-4 rounded-xl bg-card border border-border/80 shadow-xs space-y-1">
           <div className="flex items-center justify-between text-xs text-muted-foreground font-medium">
             <span>Overall Accuracy</span>
-            <TrendingUp className="h-4 w-4 text-emerald-500" />
+            <TrendingUp className="h-4 w-4 text-success" />
           </div>
           <div className="text-2xl sm:text-3xl font-extrabold text-foreground">
             {analytics.overallAccuracy}%
           </div>
-          <div className="text-[11px] text-emerald-500 font-semibold">Live Accuracy</div>
+          <div className="text-[11px] text-success font-semibold">Live Accuracy</div>
         </div>
 
         <div className="p-4 rounded-xl bg-card border border-border/80 shadow-xs space-y-1">
           <div className="flex items-center justify-between text-xs text-muted-foreground font-medium">
             <span>Avg Response Speed</span>
-            <Clock className="h-4 w-4 text-amber-500" />
+            <Clock className="h-4 w-4 text-warning" />
           </div>
           <div className="text-2xl sm:text-3xl font-extrabold text-foreground">
             {analytics.avgResponseTimeSec}s
           </div>
-          <div className="text-[11px] text-emerald-500 font-semibold">
+          <div className="text-[11px] text-success font-semibold">
             Speed metric
           </div>
         </div>
@@ -84,7 +84,7 @@ export default async function AnalyticsPage() {
         <div className="p-4 rounded-xl bg-card border border-border/80 shadow-xs space-y-1">
           <div className="flex items-center justify-between text-xs text-muted-foreground font-medium">
             <span>Lessons Completed</span>
-            <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+            <CheckCircle2 className="h-4 w-4 text-success" />
           </div>
           <div className="text-2xl sm:text-3xl font-extrabold text-foreground">
             {analytics.completedLessonsCount}

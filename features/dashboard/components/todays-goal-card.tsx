@@ -26,10 +26,10 @@ export function TodaysGoalCard({ goalData }: TodaysGoalCardProps) {
   const isGoalAchieved = completedMinutes >= targetMinutes;
 
   return (
-    <Card className="border-border/80 bg-card hover:border-primary/40 transition-all duration-300 shadow-md">
+    <Card className="border-border/80 bg-card hover:border-primary/40 transition-all duration-300 shadow-none">
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-emerald-500 font-semibold text-xs tracking-wider uppercase">
+          <div className="flex items-center gap-2 text-success font-semibold text-xs tracking-wider uppercase">
             <Target className="h-4 w-4" />
             <span>Today&apos;s Daily Goal</span>
           </div>
@@ -58,11 +58,11 @@ export function TodaysGoalCard({ goalData }: TodaysGoalCardProps) {
 
         <div className={`p-3 rounded-lg flex items-center gap-3 border ${
           isGoalAchieved
-            ? "bg-emerald-500/15 border-emerald-500/30 text-emerald-600 dark:text-emerald-400"
+            ? "bg-emerald-500/15 border-emerald-500/30 text-success"
             : "bg-muted/50 border-border/40 text-foreground"
         }`}>
           {isGoalAchieved ? (
-            <Trophy className="h-5 w-5 text-emerald-500 shrink-0" />
+            <Trophy className="h-5 w-5 text-success shrink-0" />
           ) : (
             <CheckCircle2 className="h-5 w-5 text-primary shrink-0" />
           )}

@@ -14,7 +14,7 @@ export function DailyMissionWidget({ mission }: { mission: DailyMission }) {
   );
 
   return (
-    <Card className="border-primary/40 bg-gradient-to-br from-card via-card to-primary/5 shadow-md">
+    <Card className="border-primary/40 bg-card shadow-none">
       <CardHeader className="pb-2 flex flex-row items-center justify-between">
         <CardTitle className="text-base font-bold flex items-center gap-2">
           <Sparkles className="h-4 w-4 text-primary" />
@@ -28,7 +28,7 @@ export function DailyMissionWidget({ mission }: { mission: DailyMission }) {
 
         <div className="grid grid-cols-2 gap-3 text-xs">
           <div className="p-2.5 rounded-lg bg-card border border-border/60 flex items-center gap-2">
-            <Clock className="h-4 w-4 text-amber-500 shrink-0" />
+            <Clock className="h-4 w-4 text-warning shrink-0" />
             <div>
               <div className="font-bold">{mission.completedMinutes} / {mission.targetMinutes} Mins</div>
               <div className="text-[10px] text-muted-foreground">Study Time</div>
@@ -46,7 +46,7 @@ export function DailyMissionWidget({ mission }: { mission: DailyMission }) {
 
         <div className="pt-2 flex justify-between items-center text-xs">
           <span className="text-muted-foreground flex items-center gap-1">
-            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
+            <CheckCircle2 className="h-3.5 w-3.5 text-success" />
             Target Speed: &lt;{mission.targetMaxSpeedSec}s per Q
           </span>
 

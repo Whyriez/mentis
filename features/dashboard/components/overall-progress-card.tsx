@@ -11,7 +11,7 @@ interface Props {
 
 export function OverallProgressCard({ accuracy = 84, totalQuestions = 80 }: Props) {
   return (
-    <Card className="border-border/80 bg-card shadow-sm hover:shadow-md transition-shadow">
+    <Card className="border-border/80 bg-card shadow-sm hover:shadow-none transition-shadow">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <CardTitle className="text-sm font-semibold text-muted-foreground flex items-center gap-1.5">
           <BarChart3 className="h-4 w-4 text-primary" />
@@ -29,7 +29,7 @@ export function OverallProgressCard({ accuracy = 84, totalQuestions = 80 }: Prop
       <CardContent className="space-y-3">
         <div className="flex items-baseline justify-between">
           <div className="text-2xl font-bold text-foreground">{accuracy}%</div>
-          <div className="flex items-center gap-1 text-xs font-semibold text-emerald-500">
+          <div className="flex items-center gap-1 text-xs font-semibold text-success">
             <TrendingUp className="h-3.5 w-3.5" />
             <span>+4% this week</span>
           </div>
@@ -44,7 +44,7 @@ export function OverallProgressCard({ accuracy = 84, totalQuestions = 80 }: Prop
           </div>
           <div>
             <span className="text-muted-foreground">Target Tier: </span>
-            <span className="font-semibold text-emerald-500">Exam Ready</span>
+            <span className="font-semibold text-success">Exam Ready</span>
           </div>
         </div>
       </CardContent>

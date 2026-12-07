@@ -42,10 +42,10 @@ export function CurrentStreakCard({ streakData }: CurrentStreakCardProps) {
   }));
 
   return (
-    <Card className="border-border/80 bg-card hover:border-amber-500/40 transition-all duration-300 shadow-md">
+    <Card className="border-border/80 bg-card hover:border-amber-500/40 transition-all duration-300 shadow-none">
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-amber-500 font-semibold text-xs tracking-wider uppercase">
+          <div className="flex items-center gap-2 text-warning font-semibold text-xs tracking-wider uppercase">
             <Flame className="h-4 w-4 fill-amber-500" />
             <span>Current Streak</span>
           </div>

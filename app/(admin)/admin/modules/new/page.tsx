@@ -54,7 +54,7 @@ export default function CreateModulePage() {
           </Button>
         </Link>
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight">Create New Learning Module</h1>
+          <h1 className="mentis-heading">Create New Learning Module</h1>
           <p className="text-xs text-muted-foreground">Add a new psychometric skill module.</p>
         </div>
       </div>

@@ -48,15 +48,15 @@ export function Header({
   ];
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-border/80 bg-background/80 backdrop-blur-md">
+    <header className="sticky top-0 z-40 w-full border-b border-border bg-card">
       <div className="container mx-auto flex h-16 items-center justify-between gap-2 px-3 sm:px-6">
         {/* Brand Logo */}
-        <div className="flex items-center gap-8">
+        <div className="flex items-center gap-4">
           <Link href="/dashboard" className="flex items-center gap-2.5 group">
             <div className="transition-transform group-hover:scale-105">
-              <MentisLogo size={36} className="shadow-md shadow-primary/25 rounded-xl" />
+              <MentisLogo size={36} className="rounded-lg" />
             </div>
-            <span className="font-extrabold text-xl tracking-tight text-foreground font-sans max-[374px]:sr-only">
+            <span className="font-display text-2xl tracking-tight text-foreground max-[374px]:sr-only">
               Mentis
             </span>
           </Link>
@@ -71,10 +71,11 @@ export function Header({
                 <Link
                   key={item.href}
                   href={item.href}
+                  aria-current={isActive ? "page" : undefined}
                   className={cn(
-                    "flex items-center gap-2 px-3 py-2 text-xs font-semibold rounded-lg transition-colors",
+                    "flex items-center gap-1.5 whitespace-nowrap px-2 py-2 text-xs font-semibold rounded-lg transition-colors 2xl:px-3",
                     isActive
-                      ? "bg-primary/10 text-primary"
+                      ? "bg-accent text-accent-foreground"
                       : "text-muted-foreground hover:bg-muted hover:text-foreground"
                   )}
                 >
@@ -89,8 +90,8 @@ export function Header({
         {/* Right Action Items */}
         <div className="flex items-center gap-2 sm:gap-3">
           {/* Streak Counter */}
-          <div className="flex items-center gap-1.5 px-2 py-1 sm:px-3 sm:py-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400 text-xs font-bold shadow-xs shrink-0">
-            <Flame className="h-4 w-4 fill-amber-500 text-amber-500" />
+          <div className="flex items-center gap-1.5 px-2 py-1 sm:px-3 sm:py-1.5 rounded-full border border-warning/25 bg-warning/10 text-warning text-xs font-semibold shrink-0">
+            <Flame className="h-4 w-4" aria-hidden="true" />
             <span>{streakDays ?? "?"} <span className="hidden sm:inline">{t.nav.dayStreak}</span></span>
           </div>
 
@@ -105,7 +106,7 @@ export function Header({
       </div>
 
       {/* Mobile Navigation bar at bottom of header */}
-      <div className="xl:hidden flex items-center justify-between overflow-x-auto no-scrollbar border-t border-border/60 bg-card/75 backdrop-blur-sm px-2 py-1.5">
+      <div className="xl:hidden flex items-center justify-between overflow-x-auto no-scrollbar border-t border-border/60 bg-card px-2 py-1.5">
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive =
@@ -114,9 +115,10 @@ export function Header({
             <Link
               key={item.href}
               href={item.href}
+              aria-current={isActive ? "page" : undefined}
               className={cn(
                 "flex flex-col items-center justify-center gap-0.5 px-2 py-1 text-[10px] font-medium rounded-md transition-colors shrink-0 touch-tap",
-                isActive ? "text-primary font-extrabold bg-primary/10" : "text-muted-foreground hover:text-foreground"
+                isActive ? "text-primary font-bold bg-accent" : "text-muted-foreground hover:text-foreground"
               )}
             >
               <Icon className="h-4 w-4" />

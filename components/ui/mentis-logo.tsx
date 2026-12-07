@@ -10,7 +10,7 @@ export interface MentisLogoProps extends React.SVGProps<SVGSVGElement> {
  * Mentis Custom Vector Brand Logo
  * Features:
  * - Neural "M" geometry representing cognitive cerebral lobes & mental calculation
- * - Interconnected synapse nodes (cyan & emerald pulse)
+ * - Interconnected synapse nodes (sage and parchment accents)
  * - Scalable from 16px (favicon) to 64px+ (hero display)
  */
 export function MentisLogo({
@@ -40,9 +40,9 @@ export function MentisLogo({
           strokeLinecap="round"
           strokeLinejoin="round"
         />
-        <circle cx="24" cy="23" r="2.8" fill="#10B981" />
-        <circle cx="17.5" cy="17" r="2" fill="#38BDF8" />
-        <circle cx="30.5" cy="17" r="2" fill="#38BDF8" />
+        <circle cx="24" cy="23" r="2.8" fill="#a6c795" />
+        <circle cx="17.5" cy="17" r="2" fill="#e2dcbf" />
+        <circle cx="30.5" cy="17" r="2" fill="#e2dcbf" />
       </svg>
     );
   }
@@ -66,8 +66,8 @@ export function MentisLogo({
           y2="48"
           gradientUnits="userSpaceOnUse"
         >
-          <stop offset="0%" stopColor="#4F46E5" />
-          <stop offset="100%" stopColor="#3730A3" />
+          <stop offset="0%" stopColor="#31583e" />
+          <stop offset="100%" stopColor="#27352b" />
         </linearGradient>
       </defs>
 
@@ -79,7 +79,7 @@ export function MentisLogo({
         width="46.5"
         height="46.5"
         rx="11.25"
-        stroke="#818CF8"
+        stroke="#cbd0bf"
         strokeOpacity="0.3"
         strokeWidth="1.5"
       />
@@ -87,16 +87,16 @@ export function MentisLogo({
       {/* Neural M Architecture */}
       <path
         d="M13 35V17C13 14.5 15 12.5 17.5 12.5C19.5 12.5 21.2 13.8 21.8 15.6L24 22L26.2 15.6C26.8 13.8 28.5 12.5 30.5 12.5C33 12.5 35 14.5 35 17V35"
-        stroke="#FFFFFF"
+        stroke="#fffdf6"
         strokeWidth="3.6"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
 
       {/* Synapse Nodes */}
-      <circle cx="24" cy="23" r="2.8" fill="#10B981" />
-      <circle cx="17.5" cy="17" r="2" fill="#38BDF8" />
-      <circle cx="30.5" cy="17" r="2" fill="#38BDF8" />
+      <circle cx="24" cy="23" r="2.8" fill="#a6c795" />
+      <circle cx="17.5" cy="17" r="2" fill="#e2dcbf" />
+      <circle cx="30.5" cy="17" r="2" fill="#e2dcbf" />
     </svg>
   );
 }

@@ -27,7 +27,7 @@ export default async function AdminModulesPage() {
             <FolderTree className="h-4 w-4" />
             <span>Content Architecture</span>
           </div>
-          <h1 className="text-3xl font-extrabold tracking-tight">Module Management</h1>
+          <h1 className="mentis-heading">Module Management</h1>
           <p className="text-muted-foreground text-sm">Organize curriculum modules and difficulty tiers.</p>
         </div>
 

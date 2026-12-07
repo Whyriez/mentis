@@ -57,7 +57,7 @@ export function SettingsForm({
         <div
           className={`p-3 rounded-xl flex items-center gap-2 text-xs font-semibold ${
             message.type === "success"
-              ? "bg-emerald-500/10 text-emerald-500 border border-emerald-500/30"
+              ? "bg-emerald-500/10 text-success border border-emerald-500/30"
               : "bg-destructive/10 text-destructive border border-destructive/30"
           }`}
         >
@@ -101,7 +101,7 @@ export function SettingsForm({
       <Card className="border-border/80 bg-card shadow-sm">
         <CardHeader>
           <CardTitle className="text-lg font-bold flex items-center gap-2">
-            <Target className="h-5 w-5 text-emerald-500" />
+            <Target className="h-5 w-5 text-success" />
             Training Goals & Targets
           </CardTitle>
           <CardDescription className="text-xs">Set daily target minutes and target completion window.</CardDescription>

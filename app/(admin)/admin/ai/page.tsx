@@ -29,7 +29,7 @@ export default function AdminAIPage() {
             <Sparkles className="h-4 w-4" />
             <span>AI Authoring Pipeline</span>
           </div>
-          <h1 className="text-3xl font-extrabold tracking-tight">AI Content Studio</h1>
+          <h1 className="mentis-heading">AI Content Studio</h1>
           <p className="text-muted-foreground text-sm">Generate, validate, and review educational content with Gemini AI.</p>
         </div>
 

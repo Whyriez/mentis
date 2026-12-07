@@ -26,7 +26,7 @@ export default async function AdminLessonsPage() {
             <BookOpen className="h-4 w-4" />
             <span>Content CMS</span>
           </div>
-          <h1 className="text-3xl font-extrabold tracking-tight">Lesson Management</h1>
+          <h1 className="mentis-heading">Lesson Management</h1>
           <p className="text-muted-foreground text-sm">Create and organize structured section-based lessons.</p>
         </div>
 

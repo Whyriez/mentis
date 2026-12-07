@@ -13,7 +13,7 @@ export function ReviewQueueWidget({ queue }: { queue: ReviewQueueItem[] }) {
     <Card className="border-border/80 bg-card shadow-sm">
       <CardHeader className="pb-2 flex flex-row items-center justify-between">
         <CardTitle className="text-base font-bold flex items-center gap-2">
-          <RotateCcw className="h-4 w-4 text-amber-500" />
+          <RotateCcw className="h-4 w-4 text-warning" />
           Spaced Repetition Review Queue
         </CardTitle>
         <Badge variant="outline" className="text-[10px]">

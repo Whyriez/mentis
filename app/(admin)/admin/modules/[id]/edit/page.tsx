@@ -50,7 +50,7 @@ export default function EditModulePage() {
           </Button>
         </Link>
         <div>
-          <h1 className="text-2xl font-extrabold tracking-tight">Edit Module</h1>
+          <h1 className="mentis-heading">Edit Module</h1>
           <p className="text-xs text-muted-foreground">Update learning module parameters.</p>
         </div>
       </div>

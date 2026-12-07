@@ -55,7 +55,7 @@ export default function AdminQuestionsPage() {
             <HelpCircle className="h-4 w-4" />
             <span>Psychometric Assessment Engine</span>
           </div>
-          <h1 className="text-3xl font-extrabold tracking-tight">Question Bank</h1>
+          <h1 className="mentis-heading">Question Bank</h1>
           <p className="text-muted-foreground text-sm">
             Centralized drill bank for quizzes, AI generator, and adaptive exams. Total: {questions.length} Question(s).
           </p>

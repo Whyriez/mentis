@@ -26,7 +26,7 @@ export default function AdminSettingsPage() {
           <Settings className="h-4 w-4" />
           <span>Super Admin Control Center</span>
         </div>
-        <h1 className="text-3xl font-extrabold tracking-tight">Platform Settings & System Administration</h1>
+        <h1 className="mentis-heading">Platform Settings & System Administration</h1>
         <p className="text-muted-foreground text-sm max-w-2xl">
           Configure application defaults, runtime feature flags, Gemini AI prompts, system health, and security controls.
         </p>

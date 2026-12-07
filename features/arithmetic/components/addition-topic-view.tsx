@@ -19,7 +19,7 @@ export function AdditionTopicView({ onStartQuiz }: AdditionTopicViewProps) {
   return (
     <div className="space-y-8">
       {/* Header Banner */}
-      <Card className="border-primary/50 bg-gradient-to-br from-card via-card to-primary/5 shadow-md">
+      <Card className="border-primary/50 bg-card shadow-none">
         <CardHeader className="p-6 space-y-3">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <Badge variant="default" className="gap-1.5 font-bold text-xs">
@@ -45,7 +45,7 @@ export function AdditionTopicView({ onStartQuiz }: AdditionTopicViewProps) {
       <Card className="border-emerald-500/40 bg-card p-6 space-y-4 shadow-sm">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border/60 pb-3">
           <div>
-            <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-500">
+            <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-success">
               <Plus className="h-4 w-4" />
               <span>{language === "id" ? "Latihan Kuis Penjumlahan Bertahap" : "Progressive Addition Quizzes"}</span>
             </div>
@@ -53,7 +53,7 @@ export function AdditionTopicView({ onStartQuiz }: AdditionTopicViewProps) {
               {language === "id" ? "Kuis Penjumlahan Bertahap (1–20 s/d 1–1000)" : "Progressive Addition Quizzes (1–20 to 1–1000)"}
             </h3>
           </div>
-          <Badge variant="outline" className="font-bold text-xs self-start sm:self-auto border-emerald-500/40 text-emerald-500">
+          <Badge variant="outline" className="font-bold text-xs self-start sm:self-auto border-emerald-500/40 text-success">
             {language === "id" ? "4 Level Bertingkat" : "4 Tiered Levels"}
           </Badge>
         </div>
@@ -62,7 +62,7 @@ export function AdditionTopicView({ onStartQuiz }: AdditionTopicViewProps) {
           {/* Tier 1 */}
           <div className="p-4 rounded-xl border border-border/80 bg-muted/20 hover:border-emerald-500/60 transition-all flex flex-col justify-between gap-3">
             <div className="space-y-1">
-              <Badge variant="outline" className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 border-emerald-500/30">
+              <Badge variant="outline" className="text-[10px] font-bold text-success border-emerald-500/30">
                 {language === "id" ? "Refleks 10/20" : "Make 10/20"}
               </Badge>
               <h4 className="text-sm font-extrabold text-foreground">
@@ -85,7 +85,7 @@ export function AdditionTopicView({ onStartQuiz }: AdditionTopicViewProps) {
           {/* Tier 2 */}
           <div className="p-4 rounded-xl border border-border/80 bg-muted/20 hover:border-emerald-500/60 transition-all flex flex-col justify-between gap-3">
             <div className="space-y-1">
-              <Badge variant="outline" className="text-[10px] font-bold text-blue-600 dark:text-blue-400 border-blue-500/30">
+              <Badge variant="outline" className="text-[10px] font-bold text-info border-blue-500/30">
                 {language === "id" ? "Kompensasi" : "Compensation"}
               </Badge>
               <h4 className="text-sm font-extrabold text-foreground">
@@ -108,7 +108,7 @@ export function AdditionTopicView({ onStartQuiz }: AdditionTopicViewProps) {
           {/* Tier 3 */}
           <div className="p-4 rounded-xl border border-border/80 bg-muted/20 hover:border-emerald-500/60 transition-all flex flex-col justify-between gap-3">
             <div className="space-y-1">
-              <Badge variant="outline" className="text-[10px] font-bold text-amber-600 dark:text-amber-400 border-amber-500/30">
+              <Badge variant="outline" className="text-[10px] font-bold text-warning border-amber-500/30">
                 {language === "id" ? "Puluhan (Kiri ke Kanan)" : "Tens Addition"}
               </Badge>
               <h4 className="text-sm font-extrabold text-foreground">
@@ -131,7 +131,7 @@ export function AdditionTopicView({ onStartQuiz }: AdditionTopicViewProps) {
           {/* Tier 4 */}
           <div className="p-4 rounded-xl border border-border/80 bg-muted/20 hover:border-emerald-500/60 transition-all flex flex-col justify-between gap-3">
             <div className="space-y-1">
-              <Badge variant="outline" className="text-[10px] font-bold text-violet-600 dark:text-violet-400 border-violet-500/30">
+              <Badge variant="outline" className="text-[10px] font-bold text-primary border-violet-500/30">
                 {language === "id" ? "Ratusan Mental" : "3-Digit Mental"}
               </Badge>
               <h4 className="text-sm font-extrabold text-foreground">
@@ -187,7 +187,7 @@ export function AdditionTopicView({ onStartQuiz }: AdditionTopicViewProps) {
 
                 <div className="space-y-2 text-xs">
                   <div className="flex items-start gap-2">
-                    <Lightbulb className="h-4 w-4 text-amber-500 shrink-0 mt-0.5" />
+                    <Lightbulb className="h-4 w-4 text-warning shrink-0 mt-0.5" />
                     <div>
                       <span className="font-bold text-foreground">{t.arithmetic.whenToUse} </span>
                       <span className="text-muted-foreground">
@@ -223,7 +223,7 @@ export function AdditionTopicView({ onStartQuiz }: AdditionTopicViewProps) {
       </div>
 
       {/* Ready to Practice CTA */}
-      <div className="p-6 rounded-2xl border border-primary/40 bg-gradient-to-r from-primary/10 via-card to-emerald-500/10 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div className="p-6 rounded-2xl border border-primary/40 bg-card flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="space-y-1">
           <h4 className="text-lg font-extrabold text-foreground">
             {language === "id" ? "Siap Melatih Kecepatan Penjumlahan?" : "Ready to Test Addition Speed?"}
@@ -237,7 +237,7 @@ export function AdditionTopicView({ onStartQuiz }: AdditionTopicViewProps) {
         <Button
           size="lg"
           onClick={() => (onStartQuiz ? onStartQuiz("1-20") : null)}
-          className="gap-2 font-bold shrink-0 shadow-md bg-emerald-600 hover:bg-emerald-700 text-white"
+          className="gap-2 font-bold shrink-0 shadow-none bg-emerald-600 hover:bg-emerald-700 text-white"
         >
           <Plus className="h-4 w-4" />
           {language === "id" ? "Mulai Latihan Penjumlahan 1–20" : "Start Progressive 1–20 Drill"}{" "}

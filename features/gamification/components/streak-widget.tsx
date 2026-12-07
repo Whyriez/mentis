@@ -10,11 +10,11 @@ export function StreakWidget({ streak }: { streak: DailyStreakData }) {
   const isActive = !!streak.isStreakActiveToday && streak.currentStreak > 0;
 
   return (
-    <Card className="border-amber-500/30 bg-gradient-to-br from-card via-card to-amber-500/5 shadow-sm">
+    <Card className="border-amber-500/30 bg-card shadow-sm">
       <CardHeader className="pb-2 flex flex-row items-center justify-between">
         <CardTitle className="text-base font-bold flex items-center gap-2">
           <Flame
-            className={`h-5 w-5 text-amber-500 ${
+            className={`h-5 w-5 text-warning ${
               isActive ? "fill-amber-500 animate-pulse" : "opacity-60"
             }`}
           />
@@ -24,7 +24,7 @@ export function StreakWidget({ streak }: { streak: DailyStreakData }) {
           variant="outline"
           className={`text-[10px] gap-1 ${
             isActive
-              ? "border-amber-500/40 text-amber-600 dark:text-amber-400 bg-amber-500/10 font-semibold"
+              ? "border-amber-500/40 text-warning bg-amber-500/10 font-semibold"
               : "border-border text-muted-foreground bg-muted/40 font-normal"
           }`}
         >
@@ -52,7 +52,7 @@ export function StreakWidget({ streak }: { streak: DailyStreakData }) {
               key={m.days}
               className={`flex-1 p-2 rounded-lg border text-center text-xs space-y-0.5 ${
                 m.reached
-                  ? "border-amber-500/50 bg-amber-500/10 text-amber-600 dark:text-amber-400 font-bold"
+                  ? "border-amber-500/50 bg-amber-500/10 text-warning font-bold"
                   : "border-border/60 bg-muted/20 text-muted-foreground opacity-60"
               }`}
             >

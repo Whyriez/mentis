@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
 import {
   Grid,
   CheckCircle2,
@@ -81,7 +80,7 @@ export function MultiplicationTopicView({ onStartQuiz }: MultiplicationTopicView
   return (
     <div className="space-y-8">
       {/* Header Banner */}
-      <Card className="border-primary/50 bg-gradient-to-br from-card via-card to-primary/5 shadow-md">
+      <Card className="border-primary/50 bg-card shadow-none">
         <CardHeader className="p-6 space-y-3">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <Badge variant="default" className="gap-1.5 font-bold text-xs">
@@ -134,7 +133,7 @@ export function MultiplicationTopicView({ onStartQuiz }: MultiplicationTopicView
       <Card className="border-primary/40 bg-card p-6 space-y-4 shadow-sm">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border/60 pb-3">
           <div>
-            <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-amber-500">
+            <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-warning">
               <Zap className="h-4 w-4 fill-amber-500" />
               <span>{language === "id" ? "Latihan Kuis Bertahap" : "Progressive Practice Quizzes"}</span>
             </div>
@@ -151,7 +150,7 @@ export function MultiplicationTopicView({ onStartQuiz }: MultiplicationTopicView
           {/* Tier 1 */}
           <div className="p-4 rounded-xl border border-border/80 bg-muted/20 hover:border-amber-500/60 transition-all flex flex-col justify-between gap-3">
             <div className="space-y-1">
-              <Badge variant="outline" className="text-[10px] font-bold text-amber-600 dark:text-amber-400 border-amber-500/30">
+              <Badge variant="outline" className="text-[10px] font-bold text-warning border-amber-500/30">
                 {language === "id" ? "Fundamental" : "Fundamental"}
               </Badge>
               <h4 className="text-sm font-extrabold text-foreground">
@@ -174,7 +173,7 @@ export function MultiplicationTopicView({ onStartQuiz }: MultiplicationTopicView
           {/* Tier 2 */}
           <div className="p-4 rounded-xl border border-border/80 bg-muted/20 hover:border-amber-500/60 transition-all flex flex-col justify-between gap-3">
             <div className="space-y-1">
-              <Badge variant="outline" className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 border-emerald-500/30">
+              <Badge variant="outline" className="text-[10px] font-bold text-success border-emerald-500/30">
                 {language === "id" ? "Dua Digit / Belasan" : "Teens & Double-Digit"}
               </Badge>
               <h4 className="text-sm font-extrabold text-foreground">
@@ -197,7 +196,7 @@ export function MultiplicationTopicView({ onStartQuiz }: MultiplicationTopicView
           {/* Tier 3 */}
           <div className="p-4 rounded-xl border border-border/80 bg-muted/20 hover:border-amber-500/60 transition-all flex flex-col justify-between gap-3">
             <div className="space-y-1">
-              <Badge variant="outline" className="text-[10px] font-bold text-blue-600 dark:text-blue-400 border-blue-500/30">
+              <Badge variant="outline" className="text-[10px] font-bold text-info border-blue-500/30">
                 {language === "id" ? "Menengah" : "Intermediate"}
               </Badge>
               <h4 className="text-sm font-extrabold text-foreground">
@@ -220,7 +219,7 @@ export function MultiplicationTopicView({ onStartQuiz }: MultiplicationTopicView
           {/* Tier 4 */}
           <div className="p-4 rounded-xl border border-border/80 bg-muted/20 hover:border-amber-500/60 transition-all flex flex-col justify-between gap-3">
             <div className="space-y-1">
-              <Badge variant="outline" className="text-[10px] font-bold text-violet-600 dark:text-violet-400 border-violet-500/30">
+              <Badge variant="outline" className="text-[10px] font-bold text-primary border-violet-500/30">
                 {language === "id" ? "Lanjutan (Hingga 100)" : "Advanced (Up to 100)"}
               </Badge>
               <h4 className="text-sm font-extrabold text-foreground">
@@ -331,7 +330,7 @@ export function MultiplicationTopicView({ onStartQuiz }: MultiplicationTopicView
                     onClick={() => toggleItemMemorized(currentFamily.number, item.a, item.b)}
                     className={`p-3 sm:p-4 rounded-xl border transition-all text-center flex flex-col items-center justify-center gap-1 touch-tap active:scale-95 ${
                       item.isMemorized
-                        ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-bold"
+                        ? "border-emerald-500/40 bg-emerald-500/10 text-success dark:text-emerald-300 font-bold"
                         : "border-border/80 bg-muted/20 hover:border-primary text-foreground"
                     }`}
                   >
@@ -374,7 +373,7 @@ export function MultiplicationTopicView({ onStartQuiz }: MultiplicationTopicView
                           onClick={() => toggleItemMemorized(fam.number, item.a, item.b)}
                           className={`p-2.5 text-xs font-bold cursor-pointer transition-all ${
                             item.isMemorized
-                              ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/25"
+                              ? "bg-emerald-500/15 text-success dark:text-emerald-300 hover:bg-emerald-500/25"
                               : "hover:bg-primary/10 hover:text-primary"
                           }`}
                           title={`${item.a} × ${item.b} = ${item.product} (${language === "id" ? "Klik utk ubah status hafal" : "Click to toggle memorized"})`}
@@ -472,7 +471,7 @@ export function MultiplicationTopicView({ onStartQuiz }: MultiplicationTopicView
                   {/* 5 Core Principles */}
                   <div className="space-y-2.5 text-xs">
                     <div className="flex items-start gap-2">
-                      <Lightbulb className="h-4 w-4 text-amber-500 shrink-0 mt-0.5" />
+                      <Lightbulb className="h-4 w-4 text-warning shrink-0 mt-0.5" />
                       <div>
                         <span className="font-bold text-foreground">{t.arithmetic.whenToUse} </span>
                         <span className="text-muted-foreground">
@@ -492,7 +491,7 @@ export function MultiplicationTopicView({ onStartQuiz }: MultiplicationTopicView
                     </div>
 
                     <div className="flex items-start gap-2">
-                      <Zap className="h-4 w-4 text-emerald-500 shrink-0 mt-0.5" />
+                      <Zap className="h-4 w-4 text-success shrink-0 mt-0.5" />
                       <div>
                         <span className="font-bold text-foreground">{t.arithmetic.fasterAlternative} </span>
                         <span className="text-muted-foreground">
@@ -535,7 +534,7 @@ export function MultiplicationTopicView({ onStartQuiz }: MultiplicationTopicView
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <Card className="border-border/80 bg-card p-5 space-y-3">
               <h4 className="text-sm font-extrabold flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+                <CheckCircle2 className="h-4 w-4 text-success" />
                 {t.arithmetic.frequentlyUsedSquares}
               </h4>
               <ul className="text-xs space-y-2 text-muted-foreground">
@@ -548,7 +547,7 @@ export function MultiplicationTopicView({ onStartQuiz }: MultiplicationTopicView
 
             <Card className="border-border/80 bg-card p-5 space-y-3">
               <h4 className="text-sm font-extrabold flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+                <CheckCircle2 className="h-4 w-4 text-success" />
                 {t.arithmetic.speedBenchmarkProducts}
               </h4>
               <ul className="text-xs space-y-2 text-muted-foreground">
@@ -561,7 +560,7 @@ export function MultiplicationTopicView({ onStartQuiz }: MultiplicationTopicView
 
             <Card className="border-border/80 bg-card p-5 space-y-3">
               <h4 className="text-sm font-extrabold flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+                <CheckCircle2 className="h-4 w-4 text-success" />
                 {t.arithmetic.decompositionFormula}
               </h4>
               <p className="text-xs text-muted-foreground leading-relaxed">
@@ -594,7 +593,7 @@ export function MultiplicationTopicView({ onStartQuiz }: MultiplicationTopicView
       </Card>
 
       {/* Ready to Practice CTA */}
-      <div className="p-6 rounded-2xl border border-primary/40 bg-gradient-to-r from-primary/10 via-card to-amber-500/10 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div className="p-6 rounded-2xl border border-primary/40 bg-card flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="space-y-1">
           <h4 className="text-lg font-extrabold text-foreground">
             {language === "id" ? "Siap Melatih Kecepatan Perkalian Mental?" : "Ready to Practice Multiplication Speed?"}
@@ -608,7 +607,7 @@ export function MultiplicationTopicView({ onStartQuiz }: MultiplicationTopicView
         <Button
           size="lg"
           onClick={() => (onStartQuiz ? onStartQuiz("1-10") : null)}
-          className="gap-2 font-bold shrink-0 shadow-md"
+          className="gap-2 font-bold shrink-0 shadow-none"
         >
           <Zap className="h-4 w-4 fill-current" />
           {language === "id" ? "Mulai Latihan Bertahap 1–10" : "Start Progressive 1–10 Drill"}{" "}

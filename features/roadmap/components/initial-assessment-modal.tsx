@@ -140,7 +140,7 @@ export function InitialAssessmentModal({ initialPreferences, onSaved }: ModalPro
             <Button variant="outline" size="sm" onClick={() => setIsOpen(false)}>
               Cancel
             </Button>
-            <Button onClick={handleSave} disabled={isLoading} size="sm" className="gap-2 font-bold shadow-md">
+            <Button onClick={handleSave} disabled={isLoading} size="sm" className="gap-2 font-bold shadow-none">
               <Check className="h-4 w-4" />
               {isLoading ? "Generating..." : "Generate Roadmap"}
             </Button>

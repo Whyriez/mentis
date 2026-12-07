@@ -25,18 +25,11 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       <Suspense fallback={<Header pending />}>
         <LearnerHeader />
       </Suspense>
-      <main className="flex-1 container mx-auto px-3 sm:px-6 py-4 sm:py-6 lg:py-8 max-w-7xl">
+      <main className="flex-1 container mx-auto px-4 sm:px-6 py-5 sm:py-7 lg:py-9 max-w-6xl">
         {children}
       </main>
-      <footer className="border-t border-border/60 py-5 text-center text-xs text-muted-foreground">
-        <div className="container mx-auto px-3 sm:px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
-          <span>&copy; {new Date().getFullYear()} Mentis — Adaptive Brain Training Platform</span>
-          <div className="flex gap-4">
-            <a href="#" className="hover:underline">Privacy</a>
-            <a href="#" className="hover:underline">Terms</a>
-            <a href="#" className="hover:underline">Support</a>
-          </div>
-        </div>
+      <footer className="border-t border-border py-5 text-center text-xs text-muted-foreground">
+        <span>&copy; {new Date().getFullYear()} Mentis</span>
       </footer>
     </div>
   );

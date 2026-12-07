@@ -50,7 +50,7 @@ export function QuizHistoryTable({ history }: { history: QuizHistoryItem[] }) {
               <div className="flex items-center gap-3 justify-between sm:justify-end">
                 <div className="text-right">
                   <div className="text-sm font-extrabold text-primary">{item.accuracy}% Accuracy</div>
-                  <div className="text-[11px] text-emerald-500 font-medium">
+                  <div className="text-[11px] text-success font-medium">
                     {item.correctCount} / {item.totalQuestions} Correct
                   </div>
                 </div>

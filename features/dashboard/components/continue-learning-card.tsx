@@ -22,7 +22,7 @@ interface ContinueLearningCardProps {
 export function ContinueLearningCard({ currentModule }: ContinueLearningCardProps) {
   if (!currentModule) {
     return (
-      <Card className="border-border/80 bg-card hover:border-primary/40 transition-all duration-300 shadow-md flex flex-col justify-between">
+      <Card className="border-border/80 bg-card hover:border-primary/40 transition-all duration-300 shadow-none flex flex-col justify-between">
         <CardHeader className="pb-3">
           <div className="flex items-center gap-2 text-primary font-semibold text-xs tracking-wider uppercase">
             <BookOpen className="h-4 w-4" />
@@ -48,7 +48,7 @@ export function ContinueLearningCard({ currentModule }: ContinueLearningCardProp
   }
 
   return (
-    <Card className="border-border/80 bg-gradient-to-br from-card via-card to-primary/5 hover:border-primary/40 transition-all duration-300 shadow-md">
+    <Card className="border-border/80 bg-card hover:border-primary/40 transition-all duration-300 shadow-none">
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 text-primary font-semibold text-xs tracking-wider uppercase">

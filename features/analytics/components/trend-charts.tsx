@@ -1,80 +1,58 @@
-"use client";
-
-import React from "react";
-import { TrendingUp, Clock } from "lucide-react";
+import type { ReactNode } from "react";
+import { Clock, TrendingUp } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { TrendDataPoint } from "../types";
+import type { TrendDataPoint } from "../types";
+
+function TrendChart({ title, icon, points, maximum, unit, tone }: {
+  title: string;
+  icon: ReactNode;
+  points: { date: string; value: number }[];
+  maximum: number;
+  unit: string;
+  tone: string;
+}) {
+  return (
+    <Card>
+      <CardHeader className="border-b border-border">
+        <CardTitle className="flex items-center gap-2 text-base">{icon}{title}</CardTitle>
+      </CardHeader>
+      <CardContent className="pt-4 sm:pt-5">
+        <ol className="flex gap-2 sm:gap-3" aria-label={title}>
+          {points.map(({ date, value }, index) => (
+            <li key={index} className="flex min-w-0 flex-1 flex-col items-center gap-2 text-xs">
+              <span className="font-semibold tabular-nums">{value}{unit}</span>
+              <div className="relative h-28 w-full max-w-10 overflow-hidden rounded-md bg-muted" aria-hidden="true">
+                <div className={`absolute inset-x-0 bottom-0 rounded-t-md ${tone}`} style={{ height: `${Math.max(0, Math.min(100, value / maximum * 100))}%` }} />
+              </div>
+              <span className="truncate text-muted-foreground">{date}</span>
+            </li>
+          ))}
+        </ol>
+      </CardContent>
+    </Card>
+  );
+}
 
 export function TrendCharts({ trends }: { trends: TrendDataPoint[] }) {
-  const maxAcc = 100;
-
+  if (!trends.length) return null;
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-      {/* Accuracy History Chart */}
-      <Card className="border-border/80 bg-card shadow-sm">
-        <CardHeader className="pb-2">
-          <CardTitle className="text-base font-bold flex items-center gap-2">
-            <TrendingUp className="h-4 w-4 text-emerald-500" />
-            Accuracy Progression Trend (%)
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="h-44 w-full flex items-end justify-between gap-2 pt-6 px-2 border-b border-border/60">
-            {trends.map((t, idx) => {
-              const heightPercent = Math.round((t.accuracy / maxAcc) * 100);
-              return (
-                <div key={idx} className="flex-1 flex flex-col items-center gap-1 group">
-                  <span className="text-[10px] font-bold text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity">
-                    {t.accuracy}%
-                  </span>
-                  <div
-                    className="w-full max-w-[28px] bg-primary/80 group-hover:bg-primary rounded-t-md transition-all"
-                    style={{ height: `${heightPercent}%` }}
-                  />
-                  <span className="text-[10px] font-semibold text-muted-foreground mt-1">{t.date}</span>
-                </div>
-              );
-            })}
-          </div>
-          <div className="flex justify-between text-xs text-muted-foreground font-medium px-1">
-            <span>Overall Accuracy Gain</span>
-            <span className="text-emerald-500 font-bold">+16% this week</span>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Response Speed Trend Chart */}
-      <Card className="border-border/80 bg-card shadow-sm">
-        <CardHeader className="pb-2">
-          <CardTitle className="text-base font-bold flex items-center gap-2">
-            <Clock className="h-4 w-4 text-amber-500" />
-            Average Response Time (seconds)
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="h-44 w-full flex items-end justify-between gap-2 pt-6 px-2 border-b border-border/60">
-            {trends.map((t, idx) => {
-              const heightPercent = Math.round((t.avgTimeSec / 8) * 100);
-              return (
-                <div key={idx} className="flex-1 flex flex-col items-center gap-1 group">
-                  <span className="text-[10px] font-bold text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity">
-                    {t.avgTimeSec}s
-                  </span>
-                  <div
-                    className="w-full max-w-[28px] bg-amber-500/80 group-hover:bg-amber-500 rounded-t-md transition-all"
-                    style={{ height: `${heightPercent}%` }}
-                  />
-                  <span className="text-[10px] font-semibold text-muted-foreground mt-1">{t.date}</span>
-                </div>
-              );
-            })}
-          </div>
-          <div className="flex justify-between text-xs text-muted-foreground font-medium px-1">
-            <span>Speed Reduction Target</span>
-            <span className="text-amber-500 font-bold">2.1s faster</span>
-          </div>
-        </CardContent>
-      </Card>
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <TrendChart
+        title="Practice accuracy"
+        icon={<TrendingUp className="size-4 text-primary" aria-hidden="true" />}
+        points={trends.map(({ date, accuracy }) => ({ date, value: accuracy }))}
+        maximum={100}
+        unit="%"
+        tone="bg-primary"
+      />
+      <TrendChart
+        title="Estimated response time"
+        icon={<Clock className="size-4 text-info" aria-hidden="true" />}
+        points={trends.map(({ date, avgTimeSec }) => ({ date, value: avgTimeSec }))}
+        maximum={Math.max(8, ...trends.map(({ avgTimeSec }) => avgTimeSec))}
+        unit="s"
+        tone="bg-info"
+      />
     </div>
   );
 }

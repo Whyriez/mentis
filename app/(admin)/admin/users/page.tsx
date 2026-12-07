@@ -13,7 +13,7 @@ export default function AdminUsersPage() {
           <Users className="h-4 w-4" />
           <span>Learner Roster & Access Control</span>
         </div>
-        <h1 className="text-3xl font-extrabold tracking-tight">User Management</h1>
+        <h1 className="mentis-heading">User Management</h1>
         <p className="text-muted-foreground text-sm max-w-2xl">
           Manage platform accounts, review learner progress, modify security roles, and reset statistics.
         </p>

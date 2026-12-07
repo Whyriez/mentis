@@ -86,7 +86,7 @@ export function MemorizationView() {
   return (
     <div className="space-y-6">
       {/* Banner */}
-      <div className="p-6 rounded-2xl border border-primary/50 bg-gradient-to-r from-primary/10 via-card to-emerald-500/10 space-y-3">
+      <div className="p-6 rounded-2xl border border-primary/50 bg-card space-y-3">
         <div className="flex justify-between items-center flex-wrap gap-2">
           <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-primary">
             <BookmarkCheck className="h-4 w-4" />
@@ -146,7 +146,7 @@ export function MemorizationView() {
                     {getTopicName(item.topicKey)}
                   </Badge>
                   {isMemorized && (
-                    <span className="text-xs font-bold text-emerald-500 flex items-center gap-1">
+                    <span className="text-xs font-bold text-success flex items-center gap-1">
                       <CheckCircle2 className="h-3.5 w-3.5" /> {isId ? "Sudah Hafal" : "Memorized"}
                     </span>
                   )}

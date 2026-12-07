@@ -8,7 +8,7 @@ import { Loader2, LogIn, AlertCircle, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { loginSchema, type LoginSchemaType } from "../utils/validation";
 import { loginAction } from "../actions/auth-actions";
 
@@ -63,12 +63,12 @@ export function LoginForm() {
   };
 
   return (
-    <Card className="w-full border-border/60 bg-card/80 backdrop-blur-sm shadow-xl">
+    <Card className="w-full">
       <CardHeader className="space-y-1">
-        <CardTitle className="text-2xl font-bold tracking-tight text-center">
+        <h1 className="mentis-heading">
           Welcome back
-        </CardTitle>
-        <CardDescription className="text-center text-muted-foreground">
+        </h1>
+        <CardDescription className="text-muted-foreground">
           Enter your credentials to access your Mentis dashboard
         </CardDescription>
       </CardHeader>
@@ -128,7 +128,7 @@ export function LoginForm() {
 
           <Button
             type="submit"
-            className="w-full gap-2 font-semibold shadow-md"
+            className="w-full gap-2 font-semibold"
             disabled={isSubmitting}
           >
             {isSubmitting ? (

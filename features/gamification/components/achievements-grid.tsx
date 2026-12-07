@@ -12,7 +12,7 @@ export function AchievementsGrid({ achievements }: { achievements: Achievement[]
     <Card className="border-border/80 bg-card shadow-sm">
       <CardHeader className="pb-2 flex flex-row items-center justify-between">
         <CardTitle className="text-base font-bold flex items-center gap-2">
-          <Trophy className="h-4 w-4 text-amber-500" />
+          <Trophy className="h-4 w-4 text-warning" />
           Badges & Achievements
         </CardTitle>
         <span className="text-xs text-muted-foreground font-semibold">
@@ -36,7 +36,7 @@ export function AchievementsGrid({ achievements }: { achievements: Achievement[]
               >
                 <div className="mt-0.5 shrink-0">
                   {item.isUnlocked ? (
-                    <div className="h-8 w-8 rounded-full bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold">
+                    <div className="h-8 w-8 rounded-full bg-amber-500/20 text-warning flex items-center justify-center font-bold">
                       🏆
                     </div>
                   ) : (

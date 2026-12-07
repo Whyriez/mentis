@@ -268,7 +268,7 @@ export function KraepelinTestEngine({
   return (
     <div className="max-w-5xl mx-auto space-y-4 pb-12 select-none">
       {/* Top Status Bar */}
-      <Card className="border-border/80 bg-card/90 backdrop-blur-md sticky top-18 z-30 shadow-md">
+      <Card className="border-border/80 bg-card/90 backdrop-blur-md sticky top-18 z-30 shadow-none">
         <div className="p-3 sm:p-4 flex items-center justify-between gap-3">
           {/* Column Indicator */}
           <div className="flex items-center gap-2">
@@ -279,12 +279,12 @@ export function KraepelinTestEngine({
             <span className="text-xs text-muted-foreground hidden sm:inline flex items-center gap-1">
               {config.mode === "kraepelin" ? (
                 <>
-                  <ArrowUp className="h-3.5 w-3.5 text-emerald-500" />
+                  <ArrowUp className="h-3.5 w-3.5 text-success" />
                   Bawah ke Atas
                 </>
               ) : (
                 <>
-                  <ArrowDown className="h-3.5 w-3.5 text-blue-500" />
+                  <ArrowDown className="h-3.5 w-3.5 text-info" />
                   Atas ke Bawah
                 </>
               )}
@@ -293,11 +293,11 @@ export function KraepelinTestEngine({
 
           {/* Column Timer */}
           <div className="flex items-center gap-2.5 flex-1 max-w-xs px-2">
-            <Clock className="h-4 w-4 text-amber-500 shrink-0" />
+            <Clock className="h-4 w-4 text-warning shrink-0" />
             <div className="flex-1 space-y-1">
               <div className="flex justify-between text-[11px] font-bold">
                 <span className="text-muted-foreground">{k.timeRemaining}</span>
-                <span className={secondsLeft <= 5 ? "text-rose-500 font-extrabold animate-pulse" : "text-foreground"}>
+                <span className={secondsLeft <= 5 ? "text-destructive font-extrabold animate-pulse" : "text-foreground"}>
                   {secondsLeft}s
                 </span>
               </div>
@@ -331,7 +331,7 @@ export function KraepelinTestEngine({
               variant="ghost"
               size="xs"
               onClick={onCancel}
-              className="text-muted-foreground hover:text-rose-500 h-8"
+              className="text-muted-foreground hover:text-destructive h-8"
             >
               <LogOut className="h-3.5 w-3.5" />
             </Button>
@@ -366,7 +366,7 @@ export function KraepelinTestEngine({
                   key={col.columnIndex}
                   className={`min-w-[84px] sm:min-w-[96px] rounded-xl border p-2 flex flex-col items-center transition-all ${
                     isActiveCol
-                      ? "border-primary bg-primary/5 shadow-md ring-2 ring-primary/20 scale-[1.02]"
+                      ? "border-primary bg-primary/5 shadow-none ring-2 ring-primary/20 scale-[1.02]"
                       : isFinishedCol
                       ? "border-border/60 bg-muted/20 opacity-60"
                       : "border-border/40 bg-muted/10 opacity-30"
@@ -390,7 +390,6 @@ export function KraepelinTestEngine({
                             key={p.pairIndex}
                             pair={p}
                             isActivePair={isActiveCol && pIdx === currentPairIdx}
-                            isKraepelin={true}
                             pairRef={isActiveCol && pIdx === currentPairIdx ? activePairRef : null}
                           />
                         ))}
@@ -403,7 +402,6 @@ export function KraepelinTestEngine({
                             key={p.pairIndex}
                             pair={p}
                             isActivePair={isActiveCol && pIdx === currentPairIdx}
-                            isKraepelin={false}
                             pairRef={isActiveCol && pIdx === currentPairIdx ? activePairRef : null}
                           />
                         ))}
@@ -503,12 +501,10 @@ export function KraepelinTestEngine({
 function KraepelinPairRow({
   pair,
   isActivePair,
-  isKraepelin: _isKraepelin,
   pairRef,
 }: {
   pair: KraepelinPair;
   isActivePair: boolean;
-  isKraepelin?: boolean;
   pairRef: React.RefObject<HTMLDivElement | null> | null;
 }) {
   const topNum = pair.num1;

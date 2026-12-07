@@ -41,13 +41,13 @@ export function KraepelinResultView({
   return (
     <div className="max-w-4xl mx-auto space-y-6 pb-12 animate-in fade-in-50 duration-300">
       {/* Header Banner */}
-      <div className="rounded-2xl border border-primary/20 bg-gradient-to-r from-primary/15 via-primary/5 to-card p-6 sm:p-8 text-center space-y-3 shadow-md relative overflow-hidden">
+      <div className="mentis-panel p-5 sm:p-7 text-center space-y-3 relative overflow-hidden">
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-primary/20 text-primary">
           <Trophy className="h-4 w-4" />
           <span>{metrics.mode === "kraepelin" ? "Tes Kraepelin Selesai!" : "Tes Pauli Selesai!"}</span>
         </div>
 
-        <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-foreground">
+        <h1 className="mentis-heading">
           {k.resultTitle}
         </h1>
         <p className="text-sm text-muted-foreground max-w-xl mx-auto">
@@ -55,8 +55,8 @@ export function KraepelinResultView({
         </p>
 
         {earnedXP > 0 && (
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-400 font-bold text-xs mt-2">
-            <Flame className="h-4 w-4 fill-amber-500 text-amber-500 animate-pulse" />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-warning font-bold text-xs mt-2">
+            <Flame className="h-4 w-4 fill-amber-500 text-warning animate-pulse" />
             <span>+{earnedXP} XP Diperoleh & Streak Diperbarui!</span>
           </div>
         )}
@@ -69,10 +69,10 @@ export function KraepelinResultView({
           <CardHeader className="pb-2">
             <div className="flex items-center justify-between text-xs text-muted-foreground font-semibold">
               <span className="flex items-center gap-1.5">
-                <Zap className="h-4 w-4 text-amber-500" />
+                <Zap className="h-4 w-4 text-warning" />
                 Panker (Kecepatan)
               </span>
-              <Badge variant="outline" className="text-[10px] border-amber-500/40 text-amber-600 dark:text-amber-400">
+              <Badge variant="outline" className="text-[10px] border-amber-500/40 text-warning">
                 {metrics.panker.gradeId}
               </Badge>
             </div>
@@ -98,10 +98,10 @@ export function KraepelinResultView({
           <CardHeader className="pb-2">
             <div className="flex items-center justify-between text-xs text-muted-foreground font-semibold">
               <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+                <CheckCircle2 className="h-4 w-4 text-success" />
                 Tianker (Ketelitian)
               </span>
-              <Badge variant="outline" className="text-[10px] border-emerald-500/40 text-emerald-600 dark:text-emerald-400">
+              <Badge variant="outline" className="text-[10px] border-emerald-500/40 text-success">
                 {metrics.tianker.gradeId}
               </Badge>
             </div>
@@ -112,11 +112,11 @@ export function KraepelinResultView({
           <CardContent className="pt-0 text-xs text-muted-foreground space-y-1">
             <div className="flex justify-between">
               <span>Jawaban Benar:</span>
-              <strong className="text-emerald-600 dark:text-emerald-400">{metrics.totalCorrect}</strong>
+              <strong className="text-success">{metrics.totalCorrect}</strong>
             </div>
             <div className="flex justify-between">
               <span>Jumlah Salah:</span>
-              <strong className={metrics.totalErrors > 0 ? "text-rose-500 font-bold" : "text-foreground"}>
+              <strong className={metrics.totalErrors > 0 ? "text-destructive font-bold" : "text-foreground"}>
                 {metrics.totalErrors}
               </strong>
             </div>
@@ -128,10 +128,10 @@ export function KraepelinResultView({
           <CardHeader className="pb-2">
             <div className="flex items-center justify-between text-xs text-muted-foreground font-semibold">
               <span className="flex items-center gap-1.5">
-                <Activity className="h-4 w-4 text-blue-500" />
+                <Activity className="h-4 w-4 text-info" />
                 Stanker (Kestabilan)
               </span>
-              <Badge variant="outline" className="text-[10px] border-blue-500/40 text-blue-600 dark:text-blue-400">
+              <Badge variant="outline" className="text-[10px] border-blue-500/40 text-info">
                 {metrics.stanker.gradeId}
               </Badge>
             </div>
@@ -238,7 +238,7 @@ export function KraepelinResultView({
           size="lg"
           onClick={onRetry}
           disabled={saving}
-          className="w-full sm:w-auto font-bold gap-2 shadow-md"
+          className="w-full sm:w-auto font-bold gap-2 shadow-none"
         >
           <RotateCcw className="h-4 w-4" />
           <span>{k.retryTest}</span>

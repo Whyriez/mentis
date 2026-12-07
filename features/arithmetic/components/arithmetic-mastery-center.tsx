@@ -141,7 +141,7 @@ export function ArithmeticMasteryCenter() {
           <Button
             size="sm"
             variant="outline"
-            className="gap-1.5 font-bold text-xs shrink-0 border-amber-500/40 text-amber-600 dark:text-amber-400 bg-amber-500/10 hover:bg-amber-500/20"
+            className="gap-1.5 font-bold text-xs shrink-0 border-amber-500/40 text-warning bg-amber-500/10 hover:bg-amber-500/20"
           >
             <Activity className="h-3.5 w-3.5" />
             <span>Tes Koran (Kraepelin)</span>
@@ -156,7 +156,7 @@ export function ArithmeticMasteryCenter() {
           onClick={() => setActiveTab("multiplication")}
           className="gap-1.5 font-bold text-xs shrink-0"
         >
-          <Zap className="h-3.5 w-3.5 text-amber-500" /> {t.arithmetic.multiplication}
+          <Zap className="h-3.5 w-3.5 text-warning" /> {t.arithmetic.multiplication}
         </Button>
 
         <Button
@@ -165,7 +165,7 @@ export function ArithmeticMasteryCenter() {
           onClick={() => setActiveTab("subtraction")}
           className="gap-1.5 font-bold text-xs shrink-0"
         >
-          <Minus className="h-3.5 w-3.5 text-rose-500" /> {t.arithmetic.subtraction}
+          <Minus className="h-3.5 w-3.5 text-destructive" /> {t.arithmetic.subtraction}
         </Button>
 
         <Button
@@ -174,7 +174,7 @@ export function ArithmeticMasteryCenter() {
           onClick={() => setActiveTab("division")}
           className="gap-1.5 font-bold text-xs shrink-0"
         >
-          <Divide className="h-3.5 w-3.5 text-blue-500" /> {t.arithmetic.division}
+          <Divide className="h-3.5 w-3.5 text-info" /> {t.arithmetic.division}
         </Button>
 
         <Button
@@ -183,7 +183,7 @@ export function ArithmeticMasteryCenter() {
           onClick={() => setActiveTab("addition")}
           className="gap-1.5 font-bold text-xs shrink-0"
         >
-          <Plus className="h-3.5 w-3.5 text-emerald-500" /> {t.arithmetic.addition}
+          <Plus className="h-3.5 w-3.5 text-success" /> {t.arithmetic.addition}
         </Button>
 
         <Button
@@ -192,7 +192,7 @@ export function ArithmeticMasteryCenter() {
           onClick={() => setActiveTab("percentages")}
           className="gap-1.5 font-bold text-xs shrink-0"
         >
-          <Percent className="h-3.5 w-3.5 text-violet-500" /> {t.arithmetic.percentages}
+          <Percent className="h-3.5 w-3.5 text-primary" /> {t.arithmetic.percentages}
         </Button>
 
         <div className="h-4 w-px bg-border mx-1 shrink-0" />

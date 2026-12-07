@@ -48,7 +48,7 @@ export function RoadmapTimelineView({ phases }: { phases: RoadmapPhase[] }) {
                   >
                     <div className="flex items-start gap-3">
                       <div className="mt-0.5 shrink-0">
-                        {isCompleted && <CheckCircle2 className="h-5 w-5 text-emerald-500" />}
+                        {isCompleted && <CheckCircle2 className="h-5 w-5 text-success" />}
                         {isInProgress && <PlayCircle className="h-5 w-5 text-primary animate-pulse" />}
                         {isLocked && <Lock className="h-5 w-5 text-muted-foreground" />}
                       </div>
@@ -75,7 +75,7 @@ export function RoadmapTimelineView({ phases }: { phases: RoadmapPhase[] }) {
 
                     <div className="flex items-center gap-3 justify-end shrink-0">
                       {isCompleted && (
-                        <span className="text-xs font-bold text-emerald-500">
+                        <span className="text-xs font-bold text-success">
                           {step.accuracy}% Acc
                         </span>
                       )}

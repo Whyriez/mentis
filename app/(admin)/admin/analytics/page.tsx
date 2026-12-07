@@ -13,7 +13,7 @@ export default function AdminAnalyticsPage() {
           <BarChart3 className="h-4 w-4" />
           <span>Platform Intelligence</span>
         </div>
-        <h1 className="text-3xl font-extrabold tracking-tight">Platform Analytics</h1>
+        <h1 className="mentis-heading">Platform Analytics</h1>
         <p className="text-muted-foreground text-sm max-w-2xl">
           Comprehensive learning trends, active user metrics, quiz accuracy stats, and AI generation performance.
         </p>

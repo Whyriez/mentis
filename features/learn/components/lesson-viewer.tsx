@@ -14,7 +14,7 @@ import {
   Sparkles,
   ChevronRight,
 } from "lucide-react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { LessonData } from "../types";
@@ -52,9 +52,9 @@ export function LessonViewer({
       </div>
 
       {/* Lesson Header Card */}
-      <Card className="border-border/80 bg-gradient-to-br from-card via-card to-primary/5 shadow-md">
+      <Card className="border-border/80 bg-card shadow-none">
         <CardHeader className="space-y-3">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-primary/20 bg-primary/10 text-primary text-xs font-bold">
               <BookOpen className="h-3.5 w-3.5" />
               {lesson.moduleTitle}
@@ -68,9 +68,9 @@ export function LessonViewer({
             </div>
           </div>
 
-          <CardTitle className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+          <h1 className="mentis-heading">
             {lesson.title}
-          </CardTitle>
+          </h1>
 
           <CardDescription className="text-sm sm:text-base leading-relaxed text-muted-foreground">
             {lesson.description}
@@ -86,7 +86,7 @@ export function LessonViewer({
             <ul className="space-y-1.5">
               {lesson.objectives.map((obj, idx) => (
                 <li key={idx} className="text-xs text-foreground flex items-start gap-2 font-medium">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 shrink-0 mt-0.5" />
+                  <CheckCircle2 className="h-3.5 w-3.5 text-success shrink-0 mt-0.5" />
                   <span>{obj}</span>
                 </li>
               ))}
@@ -171,14 +171,14 @@ export function LessonViewer({
             {lesson.sections.quickTips.map((tip, idx) => (
               <Card key={idx} className="border-amber-500/30 bg-amber-500/5 p-5 shadow-xs">
                 <div className="flex items-start gap-3">
-                  <div className="p-2 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 shrink-0">
+                  <div className="p-2 rounded-lg bg-amber-500/10 text-warning shrink-0">
                     <Lightbulb className="h-5 w-5" />
                   </div>
                   <div className="space-y-1">
                     <h4 className="font-bold text-base text-foreground">{tip.title}</h4>
                     <p className="text-xs text-muted-foreground leading-relaxed">{tip.description}</p>
                     {tip.formula && (
-                      <div className="mt-3 p-3 rounded-md bg-card border border-amber-500/20 font-mono text-xs font-bold text-amber-600 dark:text-amber-400">
+                      <div className="mt-3 p-3 rounded-md bg-card border border-amber-500/20 font-mono text-xs font-bold text-warning">
                         {tip.formula}
                       </div>
                     )}
@@ -217,7 +217,7 @@ export function LessonViewer({
         {/* Tab 4: Summary */}
         {activeTab === "summary" && (
           <Card className="border-emerald-500/30 bg-emerald-500/5 p-6 shadow-sm">
-            <h3 className="text-lg font-bold mb-4 flex items-center gap-2 text-emerald-600 dark:text-emerald-400">
+            <h3 className="text-lg font-bold mb-4 flex items-center gap-2 text-success">
               <CheckCircle2 className="h-5 w-5" />
               Key Takeaways
             </h3>
@@ -255,7 +255,7 @@ export function LessonViewer({
 
         <div className="flex items-center gap-3 w-full sm:w-auto">
           <Link href={`/quiz?module=multiplication&lesson=${lesson.id}`} className="w-full sm:w-auto">
-            <Button size="lg" className="w-full sm:w-auto gap-2 font-bold shadow-md bg-accent hover:bg-accent/90 text-accent-foreground">
+            <Button size="lg" className="w-full sm:w-auto gap-2 font-bold shadow-none bg-accent hover:bg-accent/90 text-accent-foreground">
               <Play className="h-4 w-4 fill-current" />
               Start Practice Quiz
             </Button>

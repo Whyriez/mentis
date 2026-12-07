@@ -21,9 +21,9 @@ interface LatestQuizCardProps {
 export function LatestQuizCard({ quizData }: LatestQuizCardProps) {
   if (!quizData) {
     return (
-      <Card className="border-border/80 bg-card hover:border-primary/40 transition-all duration-300 shadow-md flex flex-col justify-between">
+      <Card className="border-border/80 bg-card hover:border-primary/40 transition-all duration-300 shadow-none flex flex-col justify-between">
         <CardHeader className="pb-3">
-          <div className="flex items-center gap-2 text-indigo-500 font-semibold text-xs tracking-wider uppercase">
+          <div className="flex items-center gap-2 text-primary font-semibold text-xs tracking-wider uppercase">
             <HelpCircle className="h-4 w-4" />
             <span>Latest Quiz Performance</span>
           </div>
@@ -47,10 +47,10 @@ export function LatestQuizCard({ quizData }: LatestQuizCardProps) {
   }
 
   return (
-    <Card className="border-border/80 bg-card hover:border-primary/40 transition-all duration-300 shadow-md">
+    <Card className="border-border/80 bg-card hover:border-primary/40 transition-all duration-300 shadow-none">
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-indigo-500 font-semibold text-xs tracking-wider uppercase">
+          <div className="flex items-center gap-2 text-primary font-semibold text-xs tracking-wider uppercase">
             <HelpCircle className="h-4 w-4" />
             <span>Latest Quiz Performance</span>
           </div>
@@ -74,7 +74,7 @@ export function LatestQuizCard({ quizData }: LatestQuizCardProps) {
 
           <div className="p-3 rounded-lg bg-muted/50 border border-border/40">
             <div className="flex items-center gap-1.5 text-xs text-muted-foreground mb-1">
-              <Timer className="h-3.5 w-3.5 text-emerald-500" />
+              <Timer className="h-3.5 w-3.5 text-success" />
               <span>Avg Speed</span>
             </div>
             <div className="text-xl font-bold text-foreground">

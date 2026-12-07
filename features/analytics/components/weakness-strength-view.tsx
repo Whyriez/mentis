@@ -19,7 +19,7 @@ export function WeaknessStrengthView({ strengths, weaknesses }: Props) {
       {/* Topic Strengths */}
       <Card className="border-emerald-500/30 bg-emerald-500/5 shadow-xs">
         <CardHeader className="pb-3">
-          <CardTitle className="text-base font-bold flex items-center gap-2 text-emerald-600 dark:text-emerald-400">
+          <CardTitle className="text-base font-bold flex items-center gap-2 text-success">
             <CheckCircle2 className="h-5 w-5" />
             Top Strengths
           </CardTitle>
@@ -40,7 +40,7 @@ export function WeaknessStrengthView({ strengths, weaknesses }: Props) {
       {/* Weakness Detection */}
       <Card className="border-amber-500/30 bg-amber-500/5 shadow-xs">
         <CardHeader className="pb-3">
-          <CardTitle className="text-base font-bold flex items-center gap-2 text-amber-600 dark:text-amber-400">
+          <CardTitle className="text-base font-bold flex items-center gap-2 text-warning">
             <AlertTriangle className="h-5 w-5" />
             Areas for Improvement (Weaknesses)
           </CardTitle>

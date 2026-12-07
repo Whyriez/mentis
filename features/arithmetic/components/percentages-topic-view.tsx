@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { Percent, ArrowRight, Layers } from "lucide-react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { percentageBenchmarks, percentageCompositions } from "../data/arithmetic-data";
@@ -45,7 +45,7 @@ export function PercentagesTopicView() {
   return (
     <div className="space-y-8">
       {/* Header Banner */}
-      <Card className="border-primary/50 bg-gradient-to-br from-card via-card to-primary/5 shadow-md">
+      <Card className="border-primary/50 bg-card shadow-none">
         <CardHeader className="p-6 space-y-3">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <Badge variant="default" className="gap-1.5 font-bold text-xs">
@@ -140,7 +140,7 @@ export function PercentagesTopicView() {
       </Card>
 
       {/* Ready to Practice CTA */}
-      <div className="p-6 rounded-2xl border border-primary/40 bg-gradient-to-r from-primary/10 via-card to-emerald-500/10 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div className="p-6 rounded-2xl border border-primary/40 bg-card flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="space-y-1">
           <h4 className="text-lg font-extrabold text-foreground">
             {language === "id" ? "Siap Melatih Kecepatan Persentase?" : "Ready to Test Percentage Speed?"}
@@ -152,7 +152,7 @@ export function PercentagesTopicView() {
           </p>
         </div>
         <Link href="/quiz?module=numerical-reasoning">
-          <Button size="lg" className="gap-2 font-bold shrink-0 shadow-md">
+          <Button size="lg" className="gap-2 font-bold shrink-0 shadow-none">
             {language === "id" ? "Buka Latihan Soal" : "Open Practice Drills"} <ArrowRight className="h-4 w-4" />
           </Button>
         </Link>

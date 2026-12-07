@@ -29,13 +29,13 @@ export function ModuleCatalogView({
   return (
     <div className="space-y-8 pb-10">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="mentis-page-header flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="space-y-1.5">
           <div className="inline-flex items-center gap-1.5 text-xs font-bold text-primary">
             <BookOpen className="h-4 w-4" />
             <span>Curriculum Library ({modules.length} Modules Available)</span>
           </div>
-          <h1 className="text-3xl font-extrabold tracking-tight">Learning Modules</h1>
+          <h1 className="mentis-heading">Learning Modules</h1>
           <p className="text-muted-foreground text-sm max-w-2xl">
             Select and switch modules freely. Master mental shortcuts, speed division, fractions, and spatial logic.
           </p>
@@ -44,6 +44,7 @@ export function ModuleCatalogView({
         <div className="flex items-center gap-2 shrink-0">
           <Filter className="h-4 w-4 text-muted-foreground" />
           <select
+            aria-label="Filter by difficulty"
             value={difficultyFilter}
             onChange={(e) => setDifficultyFilter(e.target.value)}
             className="p-2 rounded-xl border border-border bg-background text-xs font-bold focus:outline-none focus:ring-1 focus:ring-primary"
@@ -58,10 +59,7 @@ export function ModuleCatalogView({
 
       {/* Featured Active Focus Module Banner */}
       {activeModule && (
-        <Card className="border-primary/50 bg-gradient-to-br from-card via-card to-primary/5 shadow-md overflow-hidden relative">
-          <div className="absolute top-0 right-0 p-6 opacity-10 pointer-events-none">
-            <Sparkles className="h-32 w-32 text-primary" />
-          </div>
+        <Card className="overflow-hidden">
 
           <CardHeader className="space-y-3">
             <div className="flex items-center justify-between flex-wrap gap-2">
@@ -136,7 +134,7 @@ export function ModuleCatalogView({
                 </Link>
 
                 <Link href={`/learn/${activeModule.slug}/${activeModule.lessons[0].id}`}>
-                  <Button size="sm" className="gap-2 font-bold shadow-md">
+                  <Button size="sm" className="gap-2 font-bold shadow-none">
                     <Play className="h-4 w-4 fill-current" />
                     Start Lesson 1
                   </Button>

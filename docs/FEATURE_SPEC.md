@@ -75,7 +75,11 @@ Wrong answers are scheduled for spaced repetition.
 - Decimal answers accept a comma or point without grouping separators. Fraction answers use `a/b` and accept equivalent fractions or an exact whole-number result. Guided practice runs in the browser. A signed-in learner's completed round summary is saved to the account, counts toward the streak, and can be retried if saving fails.
 
 ## 10. Bilingual Support (ID / EN)
-- Real-time language switcher (`🇮🇩 ID` / `🇬🇧 EN`) accessible globally in Header and inside arithmetic/quiz views
+- Real-time language switcher (`ID` / `EN`) accessible globally in Header and inside arithmetic/quiz views
 - LocalStorage persistence (`mentis_lang_pref`)
 - Complete bilingual UI copy, questions, options, keyboard shortcut tips, and worked mental explanations
+
+## 11. Shared interface
+
+Mentis uses the arithmetic workspace palette across the learner area, account forms, landing page, and administration tools. Cream and forest-green surfaces, a dark calculation board, serif page titles, and subtle dividers carry across light and dark themes. Controls, forms, tables, and feedback colors use the shared theme tokens.
 

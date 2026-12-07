@@ -1,33 +1,20 @@
 .arithmetic-workspace {
-  --arithmetic-paper: #f4f2e8;
-  --arithmetic-surface: #fffdf6;
-  --arithmetic-ink: #222c23;
-  --arithmetic-muted: #566054;
-  --arithmetic-line: #cbd0bf;
-  --arithmetic-accent: #31583e;
-  --arithmetic-accent-ink: #fffdf6;
-  --arithmetic-selected: #dfead9;
-  --arithmetic-error: #963f35;
-  --arithmetic-board: #27352b;
-  --arithmetic-board-ink: #f8f6e8;
-  --arithmetic-board-muted: #c9dac1;
+  --arithmetic-paper: var(--background);
+  --arithmetic-surface: var(--card);
+  --arithmetic-ink: var(--foreground);
+  --arithmetic-muted: var(--muted-foreground);
+  --arithmetic-line: var(--border);
+  --arithmetic-accent: var(--primary);
+  --arithmetic-accent-ink: var(--primary-foreground);
+  --arithmetic-selected: var(--accent);
+  --arithmetic-error: var(--destructive);
+  --arithmetic-board: var(--board);
+  --arithmetic-board-ink: var(--board-foreground);
+  --arithmetic-board-muted: var(--board-muted);
   color: var(--arithmetic-ink);
   background: var(--arithmetic-paper);
   border: 1px solid var(--arithmetic-line);
   border-radius: 1rem;
-}
-
-.dark .arithmetic-workspace {
-  --arithmetic-paper: #202821;
-  --arithmetic-surface: #29342b;
-  --arithmetic-ink: #f7f5e9;
-  --arithmetic-muted: #c4cbb9;
-  --arithmetic-line: #546356;
-  --arithmetic-accent: #c4dfb8;
-  --arithmetic-accent-ink: #223126;
-  --arithmetic-selected: #394d3c;
-  --arithmetic-error: #ffaaa0;
-  --arithmetic-board: #151d17;
 }
 
 .arithmetic-title {

@@ -105,14 +105,14 @@ export function ArithmeticMasteryDashboard({
   return (
     <div className="space-y-8">
       {/* Top Banner */}
-      <div className="p-6 sm:p-8 rounded-2xl border border-primary/50 bg-gradient-to-br from-card via-card to-primary/10 shadow-md space-y-4">
+      <div className="p-6 sm:p-8 rounded-2xl border border-primary/50 bg-card shadow-none space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1.5">
             <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-primary">
               <Calculator className="h-4 w-4" />
               <span>{language === "id" ? "Program Pelatihan Terstruktur" : "Structured Training Program"}</span>
             </div>
-            <h1 className="text-3xl font-extrabold tracking-tight">{t.arithmetic.title}</h1>
+            <h1 className="mentis-heading">{t.arithmetic.title}</h1>
             <p className="text-muted-foreground text-sm max-w-2xl leading-relaxed">
               {t.arithmetic.subtitle}
             </p>
@@ -130,7 +130,7 @@ export function ArithmeticMasteryDashboard({
             <Button
               size="sm"
               onClick={onOpenMemorize}
-              className="gap-1.5 font-bold text-xs shadow-md"
+              className="gap-1.5 font-bold text-xs shadow-none"
             >
               <BookmarkCheck className="h-4 w-4" /> {t.arithmetic.memorize}
             </Button>
@@ -225,9 +225,9 @@ export function ArithmeticMasteryDashboard({
       </div>
 
       {/* KRAEPELIN & PAULI TEST SPOTLIGHT BANNER */}
-      <div className="p-6 sm:p-8 rounded-2xl border border-amber-500/40 bg-gradient-to-r from-amber-500/15 via-card to-primary/10 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-md">
+      <div className="p-6 sm:p-8 rounded-2xl border border-amber-500/40 bg-card flex flex-col sm:flex-row items-center justify-between gap-6 shadow-none">
         <div className="space-y-2">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-600 dark:text-amber-400">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-warning">
             <Activity className="h-3.5 w-3.5" />
             <span>{language === "id" ? "Simulasi Standar Rekrutmen Kerja" : "Recruitment Psychometric Standard"}</span>
           </div>
@@ -246,7 +246,7 @@ export function ArithmeticMasteryDashboard({
         <Link href="/kraepelin" className="shrink-0 w-full sm:w-auto">
           <Button
             size="lg"
-            className="w-full sm:w-auto bg-amber-500 hover:bg-amber-600 text-white font-extrabold gap-2 shadow-lg shadow-amber-500/25"
+            className="w-full sm:w-auto bg-amber-500 hover:bg-amber-600 text-white font-extrabold gap-2 shadow-none shadow-amber-500/25"
           >
             <Play className="h-4 w-4 fill-current" />
             <span>{language === "id" ? "Buka Tes Koran" : "Launch Kraepelin"}</span>
@@ -256,9 +256,9 @@ export function ArithmeticMasteryDashboard({
       </div>
 
       {/* CONNECTION TO PRACTICE CTA */}
-      <div className="p-6 sm:p-8 rounded-2xl border border-primary/40 bg-gradient-to-r from-primary/10 via-card to-amber-500/10 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
+      <div className="p-6 sm:p-8 rounded-2xl border border-primary/40 bg-card flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
         <div className="space-y-1">
-          <div className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-500">
+          <div className="inline-flex items-center gap-1.5 text-xs font-bold text-warning">
             <Sparkles className="h-4 w-4" />
             <span>{language === "id" ? "Siap Melatih Kecepatan?" : "Ready to Practice?"}</span>
           </div>
@@ -277,7 +277,7 @@ export function ArithmeticMasteryDashboard({
         <Button
           size="lg"
           onClick={() => onStartQuiz ? onStartQuiz("multiplication", "1-10") : null}
-          className="gap-2 font-bold shrink-0 shadow-md"
+          className="gap-2 font-bold shrink-0 shadow-none"
         >
           <Play className="h-4 w-4 fill-current" />
           {language === "id" ? "Mulai Kuis Bertahap" : "Launch Progressive Drills"}{" "}

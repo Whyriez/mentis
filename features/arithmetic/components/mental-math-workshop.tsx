@@ -36,11 +36,11 @@ export function MentalMathWorkshop() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 pb-10">
-      <header className="space-y-3 border-b pb-5">
+      <header className="mentis-page-header space-y-3">
         <Link href="/arithmetic" className={buttonVariants({ size: "sm", variant: "outline" })}>
           <ArrowLeft aria-hidden="true" /> {id ? "Aritmatika" : "Arithmetic"}
         </Link>
-        <h1 className="text-3xl font-bold tracking-tight sm:text-5xl">{id ? "Hitung Cepat" : "Fast Mental Math"}</h1>
+        <h1 className="mentis-heading">{id ? "Hitung Cepat" : "Fast Mental Math"}</h1>
         <p className="text-sm text-muted-foreground sm:text-base">
           {id ? "Ikuti cara menghitungnya, lalu kerjakan lima soal dengan teknik yang sama." : "Follow the worked example, then solve five problems using the same technique."}
         </p>
@@ -65,7 +65,7 @@ export function MentalMathWorkshop() {
             </Button>
           ))}
         </nav>
-        <section aria-labelledby="mental-math-topic" className="min-w-0 space-y-5 rounded-xl border bg-card p-4 sm:p-6">
+        <section aria-labelledby="mental-math-topic" className="mentis-panel min-w-0 space-y-5 p-4 sm:p-6">
           <h2 id="mental-math-topic" className="text-2xl font-bold">{topic.title[language]}</h2>
           {topic.techniques.length > 1 && (
             <div className="space-y-2">
@@ -95,7 +95,7 @@ export function MentalMathWorkshop() {
                 <h3 className="font-semibold">{technique.title[language]}</h3>
                 <p className="text-sm leading-relaxed text-muted-foreground">{technique.rule[language]}</p>
               </div>
-              <div className="space-y-3 rounded-xl border bg-muted/50 p-4">
+              <div className="mentis-board space-y-3 p-4 sm:p-5">
                 <h3 className="text-sm font-semibold">{id ? "Contoh" : "Worked example"}</h3>
                 <p className="font-mono text-2xl font-bold tabular-nums">{localizeMath(example.prompt, language)}</p>
                 <div aria-live="polite">

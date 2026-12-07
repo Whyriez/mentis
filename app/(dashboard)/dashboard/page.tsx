@@ -1,6 +1,6 @@
 import { Metadata } from "next";
-import { Brain, Sparkles, AlertTriangle, CheckCircle2, Activity } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Brain, AlertTriangle, CheckCircle2, Activity } from "lucide-react";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { getCurrentUser } from "@/lib/supabase/server";
 import { getLearnerProfile } from "@/features/gamification/repositories/gamification-repository";
 import { ContinueLearningCard } from "@/features/dashboard/components/continue-learning-card";
@@ -80,14 +80,10 @@ export default async function DashboardPage() {
   return (
     <div className="space-y-8 pb-10">
       {/* Welcome Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-6 rounded-2xl bg-gradient-to-r from-primary/10 via-primary/5 to-transparent border border-primary/20 shadow-xs">
-        <div className="space-y-1">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary/10 text-primary">
-            <Sparkles className="h-3.5 w-3.5" />
-            Adaptive Learning Engine Active
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-            Welcome back, {userName}! 👋
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 sm:p-7 mentis-panel">
+        <div className="min-w-0 space-y-2">
+          <h1 className="mentis-heading">
+            Welcome back, {userName}
           </h1>
           <p className="text-sm text-muted-foreground">
             Targeting {roadmapSummary.preferences.purpose} ({roadmapSummary.preferences.timeline} Goal).
@@ -95,18 +91,11 @@ export default async function DashboardPage() {
         </div>
 
         <div className="flex items-center gap-2.5 flex-wrap">
-          <Link href="/kraepelin">
-            <Button size="lg" variant="outline" className="font-bold border-amber-500/40 text-amber-600 dark:text-amber-400 bg-amber-500/10 hover:bg-amber-500/20 shadow-xs gap-2 shrink-0">
-              <Activity className="h-4 w-4" />
-              Tes Koran (Kraepelin)
-            </Button>
+          <Link href="/quiz" className={buttonVariants()}>
+            <Brain aria-hidden="true" /> Start Mental Drill
           </Link>
-
-          <Link href="/quiz">
-            <Button size="lg" className="font-bold shadow-md gap-2 shrink-0">
-              <Brain className="h-4 w-4" />
-              Start Mental Drill
-            </Button>
+          <Link href="/kraepelin" className={buttonVariants({ variant: "outline" })}>
+            <Activity aria-hidden="true" /> Tes Koran (Kraepelin)
           </Link>
         </div>
       </div>
@@ -133,7 +122,7 @@ export default async function DashboardPage() {
             <Card className="border-amber-500/30 bg-amber-500/5 p-4 shadow-2xs">
               <CardContent className="p-0 flex items-center justify-between">
                 <div className="space-y-0.5">
-                  <span className="text-[10px] uppercase font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1">
+                  <span className="text-[10px] uppercase font-bold text-warning flex items-center gap-1">
                     <AlertTriangle className="h-3.5 w-3.5" />
                     Weakest Topic Detected
                   </span>
@@ -153,7 +142,7 @@ export default async function DashboardPage() {
             <Card className="border-emerald-500/30 bg-emerald-500/5 p-4 shadow-2xs">
               <CardContent className="p-0 flex items-center justify-between">
                 <div className="space-y-0.5">
-                  <span className="text-[10px] uppercase font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+                  <span className="text-[10px] uppercase font-bold text-success flex items-center gap-1">
                     <CheckCircle2 className="h-3.5 w-3.5" />
                     Strongest Skill
                   </span>

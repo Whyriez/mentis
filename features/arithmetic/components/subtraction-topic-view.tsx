@@ -19,7 +19,7 @@ export function SubtractionTopicView({ onStartQuiz }: SubtractionTopicViewProps)
   return (
     <div className="space-y-8">
       {/* Header Banner */}
-      <Card className="border-primary/50 bg-gradient-to-br from-card via-card to-primary/5 shadow-md">
+      <Card className="border-primary/50 bg-card shadow-none">
         <CardHeader className="p-6 space-y-3">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <Badge variant="default" className="gap-1.5 font-bold text-xs">
@@ -45,7 +45,7 @@ export function SubtractionTopicView({ onStartQuiz }: SubtractionTopicViewProps)
       <Card className="border-rose-500/40 bg-card p-6 space-y-4 shadow-sm">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border/60 pb-3">
           <div>
-            <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-rose-500">
+            <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-destructive">
               <Minus className="h-4 w-4" />
               <span>{language === "id" ? "Latihan Kuis Pengurangan Bertahap" : "Progressive Subtraction Quizzes"}</span>
             </div>
@@ -53,7 +53,7 @@ export function SubtractionTopicView({ onStartQuiz }: SubtractionTopicViewProps)
               {language === "id" ? "Kuis Pengurangan Bertahap (1–20 s/d 1–1000)" : "Progressive Subtraction Quizzes (1–20 to 1–1000)"}
             </h3>
           </div>
-          <Badge variant="outline" className="font-bold text-xs self-start sm:self-auto border-rose-500/40 text-rose-500">
+          <Badge variant="outline" className="font-bold text-xs self-start sm:self-auto border-rose-500/40 text-destructive">
             {language === "id" ? "4 Level Bertingkat" : "4 Tiered Levels"}
           </Badge>
         </div>
@@ -62,7 +62,7 @@ export function SubtractionTopicView({ onStartQuiz }: SubtractionTopicViewProps)
           {/* Tier 1 */}
           <div className="p-4 rounded-xl border border-border/80 bg-muted/20 hover:border-rose-500/60 transition-all flex flex-col justify-between gap-3">
             <div className="space-y-1">
-              <Badge variant="outline" className="text-[10px] font-bold text-rose-600 dark:text-rose-400 border-rose-500/30">
+              <Badge variant="outline" className="text-[10px] font-bold text-destructive border-rose-500/30">
                 {language === "id" ? "Refleks Dasar" : "Basic Reflex"}
               </Badge>
               <h4 className="text-sm font-extrabold text-foreground">
@@ -85,7 +85,7 @@ export function SubtractionTopicView({ onStartQuiz }: SubtractionTopicViewProps)
           {/* Tier 2 */}
           <div className="p-4 rounded-xl border border-border/80 bg-muted/20 hover:border-rose-500/60 transition-all flex flex-col justify-between gap-3">
             <div className="space-y-1">
-              <Badge variant="outline" className="text-[10px] font-bold text-amber-600 dark:text-amber-400 border-amber-500/30">
+              <Badge variant="outline" className="text-[10px] font-bold text-warning border-amber-500/30">
                 {language === "id" ? "Kompensasi" : "Compensation"}
               </Badge>
               <h4 className="text-sm font-extrabold text-foreground">
@@ -108,7 +108,7 @@ export function SubtractionTopicView({ onStartQuiz }: SubtractionTopicViewProps)
           {/* Tier 3 */}
           <div className="p-4 rounded-xl border border-border/80 bg-muted/20 hover:border-rose-500/60 transition-all flex flex-col justify-between gap-3">
             <div className="space-y-1">
-              <Badge variant="outline" className="text-[10px] font-bold text-blue-600 dark:text-blue-400 border-blue-500/30">
+              <Badge variant="outline" className="text-[10px] font-bold text-info border-blue-500/30">
                 {language === "id" ? "Komplemen 100" : "Base 100"}
               </Badge>
               <h4 className="text-sm font-extrabold text-foreground">
@@ -131,7 +131,7 @@ export function SubtractionTopicView({ onStartQuiz }: SubtractionTopicViewProps)
           {/* Tier 4 */}
           <div className="p-4 rounded-xl border border-border/80 bg-muted/20 hover:border-rose-500/60 transition-all flex flex-col justify-between gap-3">
             <div className="space-y-1">
-              <Badge variant="outline" className="text-[10px] font-bold text-violet-600 dark:text-violet-400 border-violet-500/30">
+              <Badge variant="outline" className="text-[10px] font-bold text-primary border-violet-500/30">
                 {language === "id" ? "Tiga Angka Mental" : "3-Digit Mental"}
               </Badge>
               <h4 className="text-sm font-extrabold text-foreground">
@@ -187,7 +187,7 @@ export function SubtractionTopicView({ onStartQuiz }: SubtractionTopicViewProps)
 
                 <div className="space-y-2 text-xs">
                   <div className="flex items-start gap-2">
-                    <Lightbulb className="h-4 w-4 text-amber-500 shrink-0 mt-0.5" />
+                    <Lightbulb className="h-4 w-4 text-warning shrink-0 mt-0.5" />
                     <div>
                       <span className="font-bold text-foreground">{t.arithmetic.whenToUse} </span>
                       <span className="text-muted-foreground">
@@ -274,7 +274,7 @@ export function SubtractionTopicView({ onStartQuiz }: SubtractionTopicViewProps)
       </Card>
 
       {/* Ready to Practice CTA */}
-      <div className="p-6 rounded-2xl border border-primary/40 bg-gradient-to-r from-primary/10 via-card to-rose-500/10 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div className="p-6 rounded-2xl border border-primary/40 bg-card flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="space-y-1">
           <h4 className="text-lg font-extrabold text-foreground">
             {language === "id" ? "Siap Melatih Kecepatan Pengurangan?" : "Ready to Practice Subtraction?"}
@@ -288,7 +288,7 @@ export function SubtractionTopicView({ onStartQuiz }: SubtractionTopicViewProps)
         <Button
           size="lg"
           onClick={() => (onStartQuiz ? onStartQuiz("1-20") : null)}
-          className="gap-2 font-bold shrink-0 shadow-md bg-rose-600 hover:bg-rose-700 text-white"
+          className="gap-2 font-bold shrink-0 shadow-none bg-rose-600 hover:bg-rose-700 text-white"
         >
           <Minus className="h-4 w-4" />
           {language === "id" ? "Mulai Latihan Pengurangan 1–20" : "Start Progressive 1–20 Drill"}{" "}

@@ -13,7 +13,7 @@ export function QuickReferenceView() {
   return (
     <div className="space-y-6">
       {/* Banner */}
-      <div className="p-6 rounded-2xl border border-primary/50 bg-gradient-to-r from-primary/10 via-card to-emerald-500/10 space-y-2">
+      <div className="p-6 rounded-2xl border border-primary/50 bg-card space-y-2">
         <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-primary">
           <BookOpen className="h-4 w-4" />
           <span>{isId ? "Lembar Ringkasan Fokus" : "Distraction-Free Cheat Sheet"}</span>
@@ -33,7 +33,7 @@ export function QuickReferenceView() {
         <Card className="border-border/80 bg-card p-5 space-y-4">
           <CardHeader className="p-0 pb-3 border-b border-border/40 flex flex-row items-center justify-between">
             <CardTitle className="text-base font-extrabold flex items-center gap-2">
-              <Zap className="h-4 w-4 text-amber-500" /> {isId ? "PERKALIAN" : "MULTIPLICATION"}
+              <Zap className="h-4 w-4 text-warning" /> {isId ? "PERKALIAN" : "MULTIPLICATION"}
             </CardTitle>
             <Badge variant="outline" className="text-[10px]">{isId ? "Trik Cepat" : "Shortcuts"}</Badge>
           </CardHeader>
@@ -69,7 +69,7 @@ export function QuickReferenceView() {
         <Card className="border-border/80 bg-card p-5 space-y-4">
           <CardHeader className="p-0 pb-3 border-b border-border/40 flex flex-row items-center justify-between">
             <CardTitle className="text-base font-extrabold flex items-center gap-2">
-              <Plus className="h-4 w-4 text-emerald-500" /> {isId ? "PENJUMLAHAN" : "ADDITION"}
+              <Plus className="h-4 w-4 text-success" /> {isId ? "PENJUMLAHAN" : "ADDITION"}
             </CardTitle>
             <Badge variant="outline" className="text-[10px]">{isId ? "Trik Cepat" : "Shortcuts"}</Badge>
           </CardHeader>
@@ -93,7 +93,7 @@ export function QuickReferenceView() {
         <Card className="border-border/80 bg-card p-5 space-y-4">
           <CardHeader className="p-0 pb-3 border-b border-border/40 flex flex-row items-center justify-between">
             <CardTitle className="text-base font-extrabold flex items-center gap-2">
-              <Minus className="h-4 w-4 text-rose-500" /> {isId ? "PENGURANGAN" : "SUBTRACTION"}
+              <Minus className="h-4 w-4 text-destructive" /> {isId ? "PENGURANGAN" : "SUBTRACTION"}
             </CardTitle>
             <Badge variant="outline" className="text-[10px]">{isId ? "Trik Cepat" : "Shortcuts"}</Badge>
           </CardHeader>
@@ -120,7 +120,7 @@ export function QuickReferenceView() {
         <Card className="border-border/80 bg-card p-5 space-y-4">
           <CardHeader className="p-0 pb-3 border-b border-border/40 flex flex-row items-center justify-between">
             <CardTitle className="text-base font-extrabold flex items-center gap-2">
-              <Divide className="h-4 w-4 text-blue-500" /> {isId ? "PEMBAGIAN" : "DIVISION"}
+              <Divide className="h-4 w-4 text-info" /> {isId ? "PEMBAGIAN" : "DIVISION"}
             </CardTitle>
             <Badge variant="outline" className="text-[10px]">{isId ? "Trik Cepat" : "Shortcuts"}</Badge>
           </CardHeader>
@@ -144,7 +144,7 @@ export function QuickReferenceView() {
         <Card className="border-border/80 bg-card p-5 space-y-4 md:col-span-2 lg:col-span-2">
           <CardHeader className="p-0 pb-3 border-b border-border/40 flex flex-row items-center justify-between">
             <CardTitle className="text-base font-extrabold flex items-center gap-2">
-              <Percent className="h-4 w-4 text-violet-500" /> {isId ? "PERSENTASE" : "PERCENTAGES"}
+              <Percent className="h-4 w-4 text-primary" /> {isId ? "PERSENTASE" : "PERCENTAGES"}
             </CardTitle>
             <Badge variant="outline" className="text-[10px]">{isId ? "Trik Cepat" : "Shortcuts"}</Badge>
           </CardHeader>

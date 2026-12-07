@@ -33,13 +33,13 @@ export default async function RoadmapPage() {
   return (
     <div className="space-y-8 pb-12">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="mentis-page-header flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="space-y-1">
           <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary">
             <Compass className="h-4 w-4" />
             <span>Adaptive Curriculum Engine</span>
           </div>
-          <h1 className="text-3xl font-extrabold tracking-tight">Personalized Study Roadmap</h1>
+          <h1 className="mentis-heading">Personalized Study Roadmap</h1>
           <p className="text-muted-foreground text-sm max-w-xl">
             Targeting {summary.preferences.purpose} within {summary.preferences.timeline} ({summary.preferences.dailyMinutes} mins/day).
           </p>

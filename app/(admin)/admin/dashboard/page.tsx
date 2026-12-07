@@ -31,7 +31,7 @@ export default async function AdminDashboardPage() {
             <Shield className="h-4 w-4" />
             <span>Administrator Dashboard</span>
           </div>
-          <h1 className="text-3xl font-extrabold tracking-tight">System Control Center</h1>
+          <h1 className="mentis-heading">System Control Center</h1>
           <p className="text-muted-foreground text-sm">Manage curriculum, question bank, AI generation, and user access.</p>
         </div>
 

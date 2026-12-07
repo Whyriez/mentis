@@ -30,7 +30,7 @@ export function KraepelinWorkCurveChart({
   const chartHeight = 180; // px
 
   return (
-    <Card className="border-border/80 shadow-md">
+    <Card className="border-border/80 shadow-none">
       <CardHeader className="pb-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
@@ -40,9 +40,9 @@ export function KraepelinWorkCurveChart({
                 variant="outline"
                 className={`text-[10px] gap-1 ${
                   trendType === "Ascending"
-                    ? "border-emerald-500/50 text-emerald-600 dark:text-emerald-400 bg-emerald-500/10"
+                    ? "border-emerald-500/50 text-success bg-emerald-500/10"
                     : trendType === "Descending"
-                    ? "border-rose-500/50 text-rose-600 dark:text-rose-400 bg-rose-500/10"
+                    ? "border-rose-500/50 text-destructive bg-rose-500/10"
                     : "border-primary/50 text-primary bg-primary/10"
                 }`}
               >
@@ -89,11 +89,11 @@ export function KraepelinWorkCurveChart({
               <span className="text-primary font-semibold">
                 {hoveredCol.answeredCount} Terjawab
               </span>
-              <span className="text-emerald-600 dark:text-emerald-400">
+              <span className="text-success">
                 {hoveredCol.correctCount} Benar
               </span>
               {hoveredCol.errorCount > 0 && (
-                <span className="text-rose-500 font-semibold">
+                <span className="text-destructive font-semibold">
                   {hoveredCol.errorCount} Salah
                 </span>
               )}
@@ -118,7 +118,7 @@ export function KraepelinWorkCurveChart({
               bottom: `${(averagePerColumn / maxAnswered) * chartHeight + 28}px`,
             }}
           >
-            <span className="absolute right-2 -top-4 text-[9px] font-bold text-amber-600 dark:text-amber-400 bg-background/80 px-1 rounded">
+            <span className="absolute right-2 -top-4 text-[9px] font-bold text-warning bg-background/80 px-1 rounded">
               Avg: {averagePerColumn}
             </span>
           </div>

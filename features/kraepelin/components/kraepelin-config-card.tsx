@@ -62,14 +62,14 @@ export function KraepelinConfigCard({ onStart }: KraepelinConfigCardProps) {
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       {/* Banner Header */}
-      <div className="relative overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-r from-primary/10 via-primary/5 to-transparent p-6 sm:p-8 shadow-sm">
+      <div className="mentis-panel p-5 sm:p-7">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-2">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-primary/10 text-primary">
               <Sparkles className="h-3.5 w-3.5" />
               <span>{k.badge}</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
+            <h1 className="mentis-heading">
               {k.title}
             </h1>
             <p className="text-sm text-muted-foreground max-w-2xl">
@@ -141,7 +141,7 @@ export function KraepelinConfigCard({ onStart }: KraepelinConfigCardProps) {
       )}
 
       {/* Main Configuration Card */}
-      <Card className="border-border/80 shadow-md">
+      <Card className="border-border/80 shadow-none">
         <CardHeader>
           <CardTitle className="text-lg font-bold flex items-center gap-2">
             <Activity className="h-5 w-5 text-primary" />
@@ -171,7 +171,7 @@ export function KraepelinConfigCard({ onStart }: KraepelinConfigCardProps) {
               >
                 <div className="flex items-center justify-between mb-1">
                   <span className="font-bold text-sm flex items-center gap-1.5 text-foreground">
-                    <ArrowUp className="h-4 w-4 text-emerald-500" />
+                    <ArrowUp className="h-4 w-4 text-success" />
                     {k.modeKraepelin}
                   </span>
                   {mode === "kraepelin" && <CheckCircle2 className="h-4 w-4 text-primary" />}
@@ -190,7 +190,7 @@ export function KraepelinConfigCard({ onStart }: KraepelinConfigCardProps) {
               >
                 <div className="flex items-center justify-between mb-1">
                   <span className="font-bold text-sm flex items-center gap-1.5 text-foreground">
-                    <ArrowDown className="h-4 w-4 text-blue-500" />
+                    <ArrowDown className="h-4 w-4 text-info" />
                     {k.modePauli}
                   </span>
                   {mode === "pauli" && <CheckCircle2 className="h-4 w-4 text-primary" />}
@@ -203,7 +203,7 @@ export function KraepelinConfigCard({ onStart }: KraepelinConfigCardProps) {
           {/* 2. Presets Quick Access */}
           <div className="space-y-2.5">
             <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-              <Zap className="h-3.5 w-3.5 text-amber-500" />
+              <Zap className="h-3.5 w-3.5 text-warning" />
               <span>Preset Standar Psikotes</span>
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -212,7 +212,7 @@ export function KraepelinConfigCard({ onStart }: KraepelinConfigCardProps) {
                 onClick={() => handleApplyPreset("quick")}
                 className={`p-3 rounded-lg border text-left transition-all ${
                   columnCount === 5 && secondsPerColumn === 15
-                    ? "border-amber-500/50 bg-amber-500/10 text-amber-600 dark:text-amber-400 font-bold"
+                    ? "border-amber-500/50 bg-amber-500/10 text-warning font-bold"
                     : "border-border/80 hover:border-amber-500/30 bg-muted/20 text-muted-foreground"
                 }`}
               >
@@ -334,7 +334,7 @@ export function KraepelinConfigCard({ onStart }: KraepelinConfigCardProps) {
               type="button"
               size="lg"
               onClick={handleStart}
-              className="w-full h-13 text-base font-extrabold gap-2 shadow-lg shadow-primary/20 hover:scale-[1.01] transition-transform"
+              className="w-full h-13 text-base font-extrabold gap-2 shadow-none shadow-primary/20 hover:scale-[1.01] transition-transform"
             >
               <Play className="h-5 w-5 fill-current" />
               <span>{k.startTest}</span>

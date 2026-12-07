@@ -13,7 +13,7 @@ export default function AdminAuditPage() {
           <ShieldAlert className="h-4 w-4" />
           <span>Security & Governance</span>
         </div>
-        <h1 className="text-3xl font-extrabold tracking-tight">Audit Logs</h1>
+        <h1 className="mentis-heading">Audit Logs</h1>
         <p className="text-muted-foreground text-sm max-w-2xl">
           Immutable event record tracking administrative mutations, role updates, content publishing, and user resets.
         </p>

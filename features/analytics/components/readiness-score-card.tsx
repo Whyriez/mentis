@@ -9,7 +9,7 @@ import { ReadinessMetrics } from "../types";
 
 export function ReadinessScoreCard({ readiness }: { readiness: ReadinessMetrics }) {
   return (
-    <Card className="border-primary/40 bg-gradient-to-br from-card via-card to-primary/5 shadow-md">
+    <Card className="border-primary/40 bg-card shadow-none">
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-primary/20 bg-primary/10 text-primary text-xs font-bold">
@@ -40,7 +40,7 @@ export function ReadinessScoreCard({ readiness }: { readiness: ReadinessMetrics 
             <div className="space-y-1">
               <div className="flex justify-between text-xs font-medium">
                 <span className="flex items-center gap-1 text-muted-foreground">
-                  <TrendingUp className="h-3.5 w-3.5 text-emerald-500" />
+                  <TrendingUp className="h-3.5 w-3.5 text-success" />
                   Accuracy Factor (50% max)
                 </span>
                 <span className="font-bold text-foreground">{readiness.accuracyWeight}%</span>
@@ -51,7 +51,7 @@ export function ReadinessScoreCard({ readiness }: { readiness: ReadinessMetrics 
             <div className="space-y-1">
               <div className="flex justify-between text-xs font-medium">
                 <span className="flex items-center gap-1 text-muted-foreground">
-                  <Clock className="h-3.5 w-3.5 text-amber-500" />
+                  <Clock className="h-3.5 w-3.5 text-warning" />
                   Speed Factor (30% max)
                 </span>
                 <span className="font-bold text-foreground">{readiness.speedWeight}%</span>

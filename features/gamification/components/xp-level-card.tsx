@@ -9,7 +9,7 @@ import { LevelInfo } from "../types";
 
 export function XPLevelCard({ levelInfo }: { levelInfo: LevelInfo }) {
   return (
-    <Card className="border-primary/40 bg-gradient-to-br from-card via-card to-primary/10 shadow-md">
+    <Card className="border-primary/40 bg-card shadow-none">
       <CardHeader className="pb-2 flex flex-row items-center justify-between">
         <div className="flex items-center gap-2">
           <Badge variant="default" className="text-xs font-extrabold px-2.5 py-0.5 gap-1">
@@ -20,7 +20,7 @@ export function XPLevelCard({ levelInfo }: { levelInfo: LevelInfo }) {
         </div>
 
         <div className="flex items-center gap-1 text-xs font-bold text-primary">
-          <Zap className="h-3.5 w-3.5 text-amber-500 fill-amber-500" />
+          <Zap className="h-3.5 w-3.5 text-warning fill-amber-500" />
           <span>{levelInfo.currentXP} XP</span>
         </div>
       </CardHeader>
