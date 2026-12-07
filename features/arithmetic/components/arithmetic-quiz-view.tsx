@@ -1,13 +1,16 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { ArrowLeft, ArrowRight, BookOpen, Check, Zap } from "lucide-react";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { useLanguage } from "@/components/providers/language-provider";
 import { ActiveQuizEngine, type QuizInputMode } from "@/features/quiz/components/active-quiz-engine";
-import { startQuizAttemptAction } from "@/features/quiz/actions/quiz-actions";
+import { saveCompletedPracticeAction } from "@/features/quiz/actions/quiz-actions";
+import type { UserAnswerRecord } from "@/features/quiz/components/quiz-result-view";
+import "./arithmetic-workspace.css";
 import type { Question } from "@/features/quiz/types";
-import { generateArithmeticQuestions, type ArithmeticOperation, type ArithmeticTier } from "../services/arithmetic-generator";
+import type { ArithmeticOperation, ArithmeticTier } from "../services/arithmetic-generator";
 
 interface ArithmeticQuizViewProps {
   initialOperation?: ArithmeticOperation;
@@ -17,14 +20,12 @@ interface ArithmeticQuizViewProps {
 }
 
 interface Drill {
-  key: number;
+  key: string;
   questions: Question[];
-  attemptId: string | null;
-  localOnly: boolean;
 }
 
 const questionCounts = [5, 10, 15, 20, 30, 50, 75, 100];
-const optionClass = "flex min-h-11 cursor-pointer items-center justify-center rounded-lg border border-border px-2 text-center text-sm font-medium transition-colors hover:bg-muted peer-checked:border-primary peer-checked:bg-primary/10 peer-checked:text-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-ring";
+const optionClass = "arithmetic-choice";
 
 export function ArithmeticQuizView({
   initialOperation = "multiplication",
@@ -43,7 +44,7 @@ export function ArithmeticQuizView({
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState(false);
   const launching = useRef(false);
-  const sessionNumber = useRef(0);
+
 
   const operations: { value: ArithmeticOperation; label: string; symbol: string }[] = [
     { value: "multiplication", label: t.arithmetic.multiplication, symbol: "×" },
@@ -106,20 +107,13 @@ export function ArithmeticQuizView({
     setIsLoading(true);
     setError(false);
     try {
+      const { generateArithmeticQuestions } = await import("../services/arithmetic-generator");
       const questions = generateArithmeticQuestions({ operation, tier: activeTier, count: questionCount, language });
       if (questions.length !== questionCount) {
         setError(true);
         return;
       }
-      const attempt = await startQuizAttemptAction(`mod-arithmetic-${operation}`, questions.length)
-        .catch(() => null);
-
-      setDrill({
-        key: ++sessionNumber.current,
-        questions,
-        attemptId: attempt?.attemptId ?? null,
-        localOnly: !attempt?.success,
-      });
+      setDrill({ key: crypto.randomUUID(), questions });
       window.scrollTo({ top: 0 });
     } catch {
       setError(true);
@@ -132,23 +126,25 @@ export function ArithmeticQuizView({
   const errorMessage = id ? "Soal belum berhasil disiapkan. Coba mulai lagi." : "Questions could not be prepared. Try starting again.";
 
   if (drill) {
+    const saveSession = (records: UserAnswerRecord[]) => saveCompletedPracticeAction({
+      id: drill.key,
+      moduleId: `mod-arithmetic-${operation}`,
+      totalQuestions: records.length,
+      correctCount: records.filter((record) => record.isCorrect).length,
+      durationMs: Math.min(86_400_000, records.reduce((total, record) => total + record.timeTakenMs, 0)),
+    });
     return (
-      <div className="mx-auto max-w-3xl space-y-4">
+      <div className="arithmetic-workspace arithmetic-session mx-auto max-w-4xl px-3 pb-4 pt-2 sm:px-8">
         <Button type="button" variant="ghost" disabled={isLoading} className="-ml-3 gap-2 text-muted-foreground" onClick={() => setDrill(null)}>
           <ArrowLeft className="size-4" />
           {id ? "Pengaturan latihan" : "Practice settings"}
         </Button>
         {error && <p role="alert" className="text-sm text-destructive">{errorMessage}</p>}
-        {drill.localOnly && (
-          <p role="status" className="text-sm text-muted-foreground">
-            {id ? "Latihan tetap bisa dilanjutkan. Hasil sesi ini hanya tampil di perangkat ini." : "You can continue practicing. Results for this session are displayed on this device only."}
-          </p>
-        )}
         <ActiveQuizEngine
           key={drill.key}
           questions={drill.questions}
           secondsPerQuestion={seconds || 9999}
-          attemptId={drill.attemptId}
+          onComplete={saveSession}
           inputMode={inputMode}
           onRestart={launch}
           restarting={isLoading}
@@ -159,20 +155,28 @@ export function ArithmeticQuizView({
   }
 
   return (
-    <section className="mx-auto max-w-5xl">
-      <header className="mb-7 border-b border-border pb-6 sm:mb-9">
-        <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
-          {id ? "Latihan aritmatika" : "Arithmetic practice"}
-        </h1>
-        <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-          {id ? "Pilih operasi dan atur jumlah soal sesuai ritme latihanmu." : "Choose an operation and set the length of your practice session."}
-        </p>
+    <section className="arithmetic-workspace mx-auto max-w-6xl px-4 pb-7 pt-5 sm:px-8 sm:pb-9 lg:px-12">
+      <header className="mb-5 flex flex-wrap items-end justify-between gap-2 border-b border-[var(--arithmetic-line)] pb-5 sm:mb-7 sm:pb-7">
+        <div>
+          <h1 className="arithmetic-title text-4xl leading-none sm:text-6xl lg:text-7xl">
+            {id ? "Latihan aritmatika" : "Arithmetic practice"}
+          </h1>
+          <p className="mt-3 text-sm text-[var(--arithmetic-muted)] sm:text-base">
+            {id ? "Pilih operasi, jumlah soal, dan waktu menjawab." : "Choose an operation, session length, and time limit."}
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {onBackToOverview && <Button type="button" variant="ghost" onClick={onBackToOverview} className="gap-2 text-[var(--arithmetic-ink)]"><BookOpen className="size-4" />{id ? "Materi dan rumus" : "Lessons and formulas"}</Button>}
+          <Link href="/arithmetic/hitung-cepat" className={buttonVariants({ variant: "outline" })}>
+            <Zap aria-hidden="true" /> {id ? "Hitung Cepat" : "Fast Mental Math"}
+          </Link>
+        </div>
       </header>
-      <form className="grid items-start gap-6 lg:grid-cols-[1fr_19rem] lg:gap-8" onSubmit={(event) => {
+      <form className="grid items-start gap-5 lg:grid-cols-[1fr_20rem] lg:gap-9" onSubmit={(event) => {
         event.preventDefault();
         void launch();
       }}>
-        <fieldset disabled={isLoading} className="min-w-0 space-y-6 rounded-xl border border-border bg-card p-4 sm:p-6">
+        <fieldset disabled={isLoading} className="min-w-0 space-y-5">
           <fieldset className="min-w-0">
             <legend className="mb-3 text-sm font-semibold">{t.arithmetic.selectOperation}</legend>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -182,9 +186,10 @@ export function ArithmeticQuizView({
                     setOperation(value);
                     setTier(getTiersForOperation(value)[0]?.id ?? "1-10");
                   }} />
-                  <span className={`${optionClass} ${value === "mixed" ? "gap-2" : "min-h-20 flex-col gap-1"}`}>
-                    <span aria-hidden="true" className="font-mono text-xl text-primary">{symbol}</span>
-                    {label}
+                  <span className={`arithmetic-operation ${value === "mixed" ? "arithmetic-operation-mixed" : ""}`}>
+                    <span aria-hidden="true" className="arithmetic-symbol">{symbol}</span>
+                    <span>{label}</span>
+                    {value === operation && <Check aria-hidden="true" className="arithmetic-check size-4" />}
                   </span>
                 </label>
               ))}
@@ -193,19 +198,19 @@ export function ArithmeticQuizView({
           </fieldset>
 
           {selectedTier && (
-            <div className="border-t border-border pt-5">
+            <div className="border-t border-[var(--arithmetic-line)] pt-4">
               <label htmlFor="arithmetic-tier" className="text-sm font-semibold">{id ? "Tingkat kesulitan" : "Difficulty"}</label>
               <select id="arithmetic-tier" value={activeTier} onChange={(event) => {
                 const next = availableTiers.find((item) => item.id === event.target.value);
                 if (next) setTier(next.id);
-              }} className="mt-2 min-h-11 w-full rounded-lg border border-border bg-background px-3 text-sm">
+              }} className="mt-2 min-h-11 w-full rounded-md border border-[var(--arithmetic-line)] bg-[var(--arithmetic-surface)] px-3 text-sm">
                 {availableTiers.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
               </select>
               <p className="mt-2 text-sm text-muted-foreground">{selectedTier.desc}</p>
             </div>
           )}
 
-          <fieldset className="min-w-0 border-t border-border pt-5">
+          <fieldset className="min-w-0 border-t border-[var(--arithmetic-line)] pt-4">
             <legend className="sr-only">{t.quiz.inputModeLabel}</legend>
             <p aria-hidden="true" className="mb-3 text-sm font-semibold">{t.quiz.inputModeLabel}</p>
             <div className="grid grid-cols-2 gap-2">
@@ -219,9 +224,13 @@ export function ArithmeticQuizView({
           </fieldset>
         </fieldset>
 
-        <fieldset disabled={isLoading} className="min-w-0 space-y-5 rounded-xl border border-border bg-card p-4 sm:p-6">
+        <fieldset disabled={isLoading} className="arithmetic-ticket min-w-0 space-y-4 p-4 sm:p-5 lg:sticky lg:top-24">
+          <div className="flex items-baseline justify-between gap-2 border-b border-[var(--arithmetic-line)] pb-3">
+            <span className="arithmetic-title text-5xl tabular-nums">{questionCount}</span>
+            <span className="text-right text-sm text-[var(--arithmetic-muted)]">{t.common.questions} · {selectedOperation?.label}</span>
+          </div>
           <fieldset>
-            <legend className="mb-3 text-sm font-semibold">{t.arithmetic.questionCount}</legend>
+            <legend className="mb-2 text-sm font-semibold">{t.arithmetic.questionCount}</legend>
             <div className="grid grid-cols-4 gap-2">
               {questionCounts.map((count) => (
                 <label key={count}>
@@ -233,22 +242,20 @@ export function ArithmeticQuizView({
           </fieldset>
           <div>
             <label htmlFor="arithmetic-timer" className="text-sm font-semibold">{t.arithmetic.timerPerQuestion}</label>
-            <select id="arithmetic-timer" value={seconds} onChange={(event) => setSeconds(Number(event.target.value))} className="mt-2 min-h-11 w-full rounded-lg border border-border bg-background px-3 text-sm">
+            <select id="arithmetic-timer" value={seconds} onChange={(event) => setSeconds(Number(event.target.value))} className="mt-2 min-h-11 w-full rounded-md border border-[var(--arithmetic-line)] bg-[var(--arithmetic-surface)] px-3 text-sm">
               <option value={0}>{id ? "Tanpa batas waktu" : "Untimed"}</option>
               {[5, 10, 15].map((value) => <option key={value} value={value}>{value} {id ? "detik" : "seconds"}</option>)}
             </select>
           </div>
-          <div className="space-y-3 border-t border-border pt-4">
-            <p className="text-sm text-muted-foreground">{selectedOperation?.label} · {questionCount} {t.common.questions}</p>
+          <div className="space-y-3">
             {error && <p role="alert" className="text-sm text-destructive">{errorMessage}</p>}
-            <Button type="submit" size="lg" className="min-h-12 w-full justify-between">
+            <Button type="submit" size="lg" className="arithmetic-primary min-h-12 w-full justify-between">
               {isLoading ? t.common.loading : (id ? "Mulai latihan" : "Start practice")}
               <ArrowRight className="size-4" />
             </Button>
           </div>
         </fieldset>
       </form>
-      {onBackToOverview && <Button variant="link" onClick={onBackToOverview} className="mt-4 px-0 text-muted-foreground">{id ? "Lihat materi dan rumus" : "Browse lessons and formulas"}</Button>}
     </section>
   );
 }

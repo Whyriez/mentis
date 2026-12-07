@@ -62,9 +62,9 @@ export function QuizResultView({
   }
 
   return (
-    <div className="space-y-8 pb-12 max-w-4xl mx-auto">
+    <div className={arithmetic ? "mx-auto max-w-4xl space-y-5 pb-4" : "mx-auto max-w-4xl space-y-8 pb-12"}>
       {/* Top Banner */}
-      <Card className={arithmetic ? "border-border bg-card p-6 shadow-none" : "border-border/80 bg-gradient-to-br from-card via-card to-primary/5 p-6 shadow-md text-center"}>
+      <Card className={arithmetic ? "arithmetic-result gap-3 p-4 text-inherit shadow-none sm:p-7" : "border-border/80 bg-gradient-to-br from-card via-card to-primary/5 p-6 shadow-md text-center"}>
         {!arithmetic && <>
         <div className="mx-auto w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary mb-3">
           <Award className="h-6 w-6" />
@@ -75,34 +75,38 @@ export function QuizResultView({
         </Badge>
         </>}
 
-        <h1 className="text-3xl font-extrabold tracking-tight">{t.quiz.completeTitle}</h1>
-        <p className="text-xs text-muted-foreground mt-1">
-          {t.quiz.completeDesc}
-        </p>
+        <h1 className={arithmetic ? "arithmetic-title text-4xl leading-none sm:text-6xl" : "text-3xl font-extrabold tracking-tight"}>{t.quiz.completeTitle}</h1>
+        {!arithmetic && <p className="text-xs text-muted-foreground mt-1">{t.quiz.completeDesc}</p>}
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-6">
-          <div className="p-3 rounded-xl bg-card border border-border/50">
+        <div className={arithmetic ? "mt-2 grid grid-cols-2 gap-x-3 gap-y-4 border-t border-[var(--arithmetic-line)] pt-4 sm:grid-cols-4" : "grid grid-cols-2 sm:grid-cols-4 gap-4 mt-6"}>
+          <div className={arithmetic ? "min-w-0" : "p-3 rounded-xl bg-card border border-border/50"}>
             <div className="text-xs font-semibold text-muted-foreground">{t.quiz.finalScore}</div>
-            <div className="text-2xl font-bold text-primary mt-0.5">{accuracy}%</div>
+            <div className={arithmetic ? "arithmetic-title mt-0.5 text-4xl text-[var(--arithmetic-accent)]" : "text-2xl font-bold text-primary mt-0.5"}>{accuracy}%</div>
           </div>
 
-          <div className="p-3 rounded-xl bg-card border border-border/50">
+          <div className={arithmetic ? "min-w-0" : "p-3 rounded-xl bg-card border border-border/50"}>
             <div className="text-xs font-semibold text-muted-foreground">{t.quiz.accuracyLabel}</div>
             <div className="text-2xl font-bold text-foreground mt-0.5">
               {correctCount} / {totalQuestions}
             </div>
           </div>
 
-          <div className="p-3 rounded-xl bg-card border border-border/50">
+          <div className={arithmetic ? "min-w-0" : "p-3 rounded-xl bg-card border border-border/50"}>
             <div className="text-xs font-semibold text-muted-foreground">{t.quiz.avgSpeedLabel}</div>
             <div className="text-2xl font-bold text-emerald-500 mt-0.5">{avgResponseTimeSec} {t.common.secondsShort}</div>
           </div>
 
-          <div className="p-3 rounded-xl bg-card border border-border/50">
+          <div className={arithmetic ? "min-w-0" : "p-3 rounded-xl bg-card border border-border/50"}>
             <div className="text-xs font-semibold text-muted-foreground">{t.quiz.incorrectLabel}</div>
             <div className="text-2xl font-bold text-destructive mt-0.5">{wrongCount}</div>
           </div>
         </div>
+        {arithmetic && (
+          <Button onClick={onRestart} disabled={restarting} size="lg" className="arithmetic-primary mt-5 w-full gap-2 sm:w-auto">
+            <RotateCcw className="h-4 w-4" />
+            {restarting ? t.common.loading : t.quiz.restartBtn}
+          </Button>
+        )}
       </Card>
 
       {/* Answer Breakdown & Explanations */}
@@ -127,7 +131,7 @@ export function QuizResultView({
             return (
               <Card
                 key={idx}
-                className={`border-border/60 transition-all ${
+                className={`${arithmetic ? "arithmetic-result gap-0 p-0 text-inherit shadow-none" : "border-border/60"} transition-all ${
                   rec.isCorrect ? "border-l-4 border-l-emerald-500" : "border-l-4 border-l-destructive"
                 }`}
               >
@@ -175,7 +179,7 @@ export function QuizResultView({
                       </div>
                     </div>
 
-                    <div className="p-3 rounded-lg bg-card border border-border/50 text-xs">
+                    <div className={`p-3 rounded-lg bg-card border border-border/50 text-xs ${arithmetic ? "arithmetic-explanation" : ""}`}>
                       <div className="font-bold text-primary mb-1">{t.quiz.thinkingProcess}:</div>
                       <p className="text-muted-foreground leading-relaxed">{rec.question.explanation}</p>
                     </div>
@@ -188,19 +192,19 @@ export function QuizResultView({
       </div>
 
       {/* Action Navigation */}
-      <div className="pt-4 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-3">
-        {!arithmetic && <Link href="/arithmetic" className="w-full sm:w-auto">
+      {!arithmetic && <div className="pt-4 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-3">
+        <Link href="/arithmetic" className="w-full sm:w-auto">
           <Button variant="outline" className="w-full sm:w-auto h-12 sm:h-10 gap-2 font-semibold touch-tap">
             <BookOpen className="h-4 w-4" />
             {t.quiz.backToArithmetic}
           </Button>
-        </Link>}
+        </Link>
 
         <Button onClick={onRestart} disabled={restarting} size="lg" className="w-full sm:w-auto h-12 gap-2 font-bold shadow-md touch-tap">
           <RotateCcw className="h-4 w-4" />
           {restarting ? t.common.loading : t.quiz.restartBtn}
         </Button>
-      </div>
+      </div>}
     </div>
   );
 }

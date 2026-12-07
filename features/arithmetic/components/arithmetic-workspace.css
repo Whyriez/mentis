@@ -1,0 +1,161 @@
+.arithmetic-workspace {
+  --arithmetic-paper: #f4f2e8;
+  --arithmetic-surface: #fffdf6;
+  --arithmetic-ink: #222c23;
+  --arithmetic-muted: #566054;
+  --arithmetic-line: #cbd0bf;
+  --arithmetic-accent: #31583e;
+  --arithmetic-accent-ink: #fffdf6;
+  --arithmetic-selected: #dfead9;
+  --arithmetic-error: #963f35;
+  --arithmetic-board: #27352b;
+  --arithmetic-board-ink: #f8f6e8;
+  --arithmetic-board-muted: #c9dac1;
+  color: var(--arithmetic-ink);
+  background: var(--arithmetic-paper);
+  border: 1px solid var(--arithmetic-line);
+  border-radius: 1rem;
+}
+
+.dark .arithmetic-workspace {
+  --arithmetic-paper: #202821;
+  --arithmetic-surface: #29342b;
+  --arithmetic-ink: #f7f5e9;
+  --arithmetic-muted: #c4cbb9;
+  --arithmetic-line: #546356;
+  --arithmetic-accent: #c4dfb8;
+  --arithmetic-accent-ink: #223126;
+  --arithmetic-selected: #394d3c;
+  --arithmetic-error: #ffaaa0;
+  --arithmetic-board: #151d17;
+}
+
+.arithmetic-title {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 500;
+  letter-spacing: -.045em;
+}
+
+.arithmetic-operation, .arithmetic-choice {
+  display: flex;
+  align-items: center;
+  position: relative;
+  gap: .5rem;
+  min-height: 2.75rem;
+  padding: .5rem;
+  border: 1px solid var(--arithmetic-line);
+  border-radius: .5rem;
+  background: var(--arithmetic-surface);
+  font-size: .875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.arithmetic-choice {
+  justify-content: center;
+  text-align: center;
+}
+
+.arithmetic-operation {
+  min-height: 4rem;
+  padding-inline: .65rem 1.35rem;
+}
+
+.arithmetic-operation-mixed {
+  min-height: 3rem;
+}
+
+.arithmetic-symbol {
+  flex: 0 0 1.65rem;
+  color: var(--arithmetic-accent);
+  font: 500 1.55rem/1 Georgia, serif;
+  text-align: center;
+}
+
+.arithmetic-check {
+  position: absolute;
+  inset-block-start: .35rem;
+  inset-inline-end: .35rem;
+  color: var(--arithmetic-accent);
+}
+
+.arithmetic-workspace label:hover > :is(.arithmetic-choice, .arithmetic-operation),
+.arithmetic-workspace label > input:checked + :is(.arithmetic-choice, .arithmetic-operation) {
+  border-color: var(--arithmetic-accent);
+  background: var(--arithmetic-selected);
+}
+
+.arithmetic-workspace :is(button, select):focus-visible,
+.arithmetic-workspace label > input:focus-visible + :is(.arithmetic-choice, .arithmetic-operation) {
+  outline: 2px solid var(--arithmetic-accent);
+  outline-offset: 2px;
+}
+
+.arithmetic-ticket {
+  border: 1px solid var(--arithmetic-line);
+  border-radius: .75rem;
+  background: var(--arithmetic-surface);
+}
+
+.arithmetic-workspace .arithmetic-primary {
+  background: var(--arithmetic-accent);
+  color: var(--arithmetic-accent-ink);
+  box-shadow: none;
+}
+
+.arithmetic-workspace .arithmetic-primary:hover {
+  filter: brightness(.92);
+}
+
+.arithmetic-session .arithmetic-progress {
+  background: var(--arithmetic-line);
+}
+
+.arithmetic-progress > div {
+  background: var(--arithmetic-accent);
+}
+
+.arithmetic-board {
+  border-radius: .75rem;
+  background: var(--arithmetic-board);
+  color: var(--arithmetic-board-ink);
+}
+
+.arithmetic-board-prompt {
+  color: var(--arithmetic-board-muted);
+}
+
+.arithmetic-answer {
+  border-color: var(--arithmetic-line);
+  background: var(--arithmetic-surface);
+  color: var(--arithmetic-ink);
+}
+
+.arithmetic-answer:focus-visible {
+  outline: 2px solid var(--arithmetic-accent);
+  outline-offset: 2px;
+}
+
+.arithmetic-result {
+  border-radius: .75rem;
+  border: 1px solid var(--arithmetic-line);
+  background: var(--arithmetic-surface);
+}
+
+.arithmetic-result .text-destructive {
+  color: var(--arithmetic-error);
+}
+
+.arithmetic-result .text-emerald-500,
+.arithmetic-result .text-primary {
+  color: var(--arithmetic-accent);
+}
+
+.arithmetic-result .text-muted-foreground {
+  color: var(--arithmetic-muted);
+}
+
+.arithmetic-result .arithmetic-explanation {
+  background: var(--arithmetic-paper);
+  border-color: var(--arithmetic-line);
+}

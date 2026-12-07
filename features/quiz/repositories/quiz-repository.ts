@@ -3,6 +3,31 @@ import { getMultiplicationQuestions } from "../data/multiplication-questions";
 import { Question } from "../types";
 
 export class QuizRepository {
+  async saveCompletedPractice(input: {
+    id: string;
+    userId: string;
+    moduleId: string;
+    totalQuestions: number;
+    score: number;
+    durationMs: number;
+  }): Promise<boolean> {
+    const supabase = await createClient();
+    const moduleId = await this.resolveModuleId(supabase, input.moduleId);
+    if (!moduleId) return false;
+
+    const finishedAt = Date.now();
+    const { error } = await supabase.from("quiz_attempts").upsert({
+      id: input.id,
+      user_id: input.userId,
+      module_id: moduleId,
+      total_questions: input.totalQuestions,
+      score: input.score,
+      started_at: new Date(finishedAt - input.durationMs).toISOString(),
+      finished_at: new Date(finishedAt).toISOString(),
+    }, { onConflict: "id", ignoreDuplicates: true });
+    return !error;
+  }
+
   /**
    * Fetch questions from Supabase public.questions table
    */

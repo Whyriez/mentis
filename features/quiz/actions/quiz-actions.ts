@@ -24,23 +24,28 @@ export async function getDrillQuestionsAction(
   return repository.getQuestions(moduleSlug, difficulty, count);
 }
 
-export async function startQuizAttemptAction(
-  moduleId: string,
-  totalQuestions: number
-): Promise<{ success: boolean; attemptId: string | null }> {
-  if (!arithmeticModule.test(moduleId) || !Number.isInteger(totalQuestions) || totalQuestions < 1 || totalQuestions > 100) {
-    return { success: false, attemptId: null };
-  }
+const practiceSummary = z.object({
+  id: uuid,
+  moduleId: z.string().regex(arithmeticModule),
+  totalQuestions: z.number().int().min(1).max(100),
+  correctCount: z.number().int().min(0).max(100),
+  durationMs: z.number().int().min(0).max(86_400_000),
+});
+
+export async function saveCompletedPracticeAction(summary: z.input<typeof practiceSummary>) {
+  const parsed = practiceSummary.safeParse(summary);
+  if (!parsed.success || parsed.data.correctCount > parsed.data.totalQuestions) return { success: false };
+
   const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-
-  if (!user) {
-    // If unauthenticated guest, return session ID for local tracking
-    return { success: true, attemptId: `guest-session-${Date.now()}` };
-  }
-
-  const attemptId = await repository.createQuizAttempt(user.id, moduleId, totalQuestions);
-  return { success: !!attemptId, attemptId };
+  const { data: { user }, error } = await supabase.auth.getUser();
+  if (!user) return { success: !error || error.name === "AuthSessionMissingError" };
+  return {
+    success: await repository.saveCompletedPractice({
+      ...parsed.data,
+      userId: user.id,
+      score: Math.round(parsed.data.correctCount / parsed.data.totalQuestions * 100),
+    }),
+  };
 }
 
 export async function submitQuizAttemptAction(payload: {

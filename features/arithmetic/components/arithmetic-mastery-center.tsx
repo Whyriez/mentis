@@ -2,6 +2,8 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
+import { LoadingState } from "@/components/ui/ui-states";
 import {
   Calculator,
   Zap,
@@ -15,19 +17,25 @@ import {
   LayoutDashboard,
   Activity,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { ArithmeticMasteryDashboard } from "./arithmetic-mastery-dashboard";
-import { MultiplicationTopicView } from "./multiplication-topic-view";
-import { AdditionTopicView } from "./addition-topic-view";
-import { SubtractionTopicView } from "./subtraction-topic-view";
-import { DivisionTopicView } from "./division-topic-view";
-import { PercentagesTopicView } from "./percentages-topic-view";
-import { QuickReferenceView } from "./quick-reference-view";
-import { MemorizationView } from "./memorization-view";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { ArithmeticQuizView } from "./arithmetic-quiz-view";
 import { ArithmeticOperation, ArithmeticTier } from "../services/arithmetic-generator";
 import { useLanguage } from "@/components/providers/language-provider";
 import { LanguageToggle } from "@/components/layout/language-toggle";
+
+function LearningLoading() {
+  const { t } = useLanguage();
+  return <div role="status"><LoadingState message={t.common.loading} /></div>;
+}
+
+const ArithmeticMasteryDashboard = dynamic(() => import("./arithmetic-mastery-dashboard").then((module) => module.ArithmeticMasteryDashboard), { loading: LearningLoading });
+const MultiplicationTopicView = dynamic(() => import("./multiplication-topic-view").then((module) => module.MultiplicationTopicView), { loading: LearningLoading });
+const AdditionTopicView = dynamic(() => import("./addition-topic-view").then((module) => module.AdditionTopicView), { loading: LearningLoading });
+const SubtractionTopicView = dynamic(() => import("./subtraction-topic-view").then((module) => module.SubtractionTopicView), { loading: LearningLoading });
+const DivisionTopicView = dynamic(() => import("./division-topic-view").then((module) => module.DivisionTopicView), { loading: LearningLoading });
+const PercentagesTopicView = dynamic(() => import("./percentages-topic-view").then((module) => module.PercentagesTopicView), { loading: LearningLoading });
+const QuickReferenceView = dynamic(() => import("./quick-reference-view").then((module) => module.QuickReferenceView), { loading: LearningLoading });
+const MemorizationView = dynamic(() => import("./memorization-view").then((module) => module.MemorizationView), { loading: LearningLoading });
 
 type ActiveTab =
   | "DASHBOARD"
@@ -41,7 +49,7 @@ type ActiveTab =
   | "QUIZ";
 
 export function ArithmeticMasteryCenter() {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const [activeTab, setActiveTab] = useState<ActiveTab>("QUIZ");
   const [quizOperation, setQuizOperation] = useState<ArithmeticOperation>("multiplication");
   const [quizTier, setQuizTier] = useState<ArithmeticTier>("1-10");
@@ -65,6 +73,17 @@ export function ArithmeticMasteryCenter() {
     return activeTab;
   };
 
+  if (activeTab === "QUIZ") {
+    return (
+      <ArithmeticQuizView
+        key={`${quizOperation}-${quizTier}`}
+        initialOperation={quizOperation}
+        initialTier={quizTier}
+        onBackToOverview={() => setActiveTab("DASHBOARD")}
+      />
+    );
+  }
+
   return (
     <div className="space-y-6 pb-12">
       {/* Top Header & Breadcrumb Navigation Bar */}
@@ -79,7 +98,7 @@ export function ArithmeticMasteryCenter() {
             <span>{t.arithmetic.breadcrumb}</span>
           </button>
 
-          {activeTab !== "QUIZ" && (
+          {(
             <>
               <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />
               <span className="text-foreground font-extrabold">
@@ -95,7 +114,7 @@ export function ArithmeticMasteryCenter() {
       </div>
 
       {/* Main Tab Navigation Bar */}
-      {activeTab !== "QUIZ" && <nav aria-label={t.arithmetic.breadcrumb} className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1 pb-2 border-b border-border/60 -mx-3 px-3 sm:mx-0 sm:px-0">
+      <nav aria-label={t.arithmetic.breadcrumb} className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1 pb-2 border-b border-border/60 -mx-3 px-3 sm:mx-0 sm:px-0">
         <Button
           size="sm"
           variant={activeTab === "DASHBOARD" ? "default" : "ghost"}
@@ -113,6 +132,10 @@ export function ArithmeticMasteryCenter() {
         >
           <Zap className="h-3.5 w-3.5 fill-current" /> {t.arithmetic.quizDrills}
         </Button>
+
+        <Link href="/arithmetic/hitung-cepat" className={buttonVariants({ size: "sm", variant: "outline", className: "shrink-0 font-bold" })}>
+          <Zap aria-hidden="true" /> {language === "id" ? "Hitung Cepat" : "Fast Mental Math"}
+        </Link>
 
         <Link href="/kraepelin">
           <Button
@@ -191,7 +214,7 @@ export function ArithmeticMasteryCenter() {
         >
           <BookOpen className="h-3.5 w-3.5 text-primary" /> {t.arithmetic.cheatSheet}
         </Button>
-      </nav>}
+      </nav>
 
       {/* Main Tab View Rendering */}
       {activeTab === "DASHBOARD" && (
@@ -200,15 +223,6 @@ export function ArithmeticMasteryCenter() {
           onOpenQuickRef={() => setActiveTab("QUICK_REF")}
           onOpenMemorize={() => setActiveTab("MEMORIZE")}
           onStartQuiz={(op, tier) => startQuizFor(op || "multiplication", tier || "1-10")}
-        />
-      )}
-
-      {activeTab === "QUIZ" && (
-        <ArithmeticQuizView
-          key={`${quizOperation}-${quizTier}`}
-          initialOperation={quizOperation}
-          initialTier={quizTier}
-          onBackToOverview={() => setActiveTab("DASHBOARD")}
         />
       )}
 

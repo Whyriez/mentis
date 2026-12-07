@@ -87,20 +87,20 @@ export function Header({
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-border/80 bg-background/80 backdrop-blur-md">
-      <div className="container mx-auto flex h-16 items-center justify-between px-4 sm:px-6">
+      <div className="container mx-auto flex h-16 items-center justify-between gap-2 px-3 sm:px-6">
         {/* Brand Logo */}
         <div className="flex items-center gap-8">
           <Link href="/dashboard" className="flex items-center gap-2.5 group">
             <div className="transition-transform group-hover:scale-105">
               <MentisLogo size={36} className="shadow-md shadow-primary/25 rounded-xl" />
             </div>
-            <span className="font-extrabold text-xl tracking-tight text-foreground font-sans">
+            <span className="font-extrabold text-xl tracking-tight text-foreground font-sans max-[374px]:sr-only">
               Mentis
             </span>
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-1">
+          <nav className="hidden xl:flex items-center gap-1">
             {navItems.map((item) => {
               const Icon = item.icon;
               const isActive =
@@ -143,7 +143,7 @@ export function Header({
       </div>
 
       {/* Mobile Navigation bar at bottom of header */}
-      <div className="md:hidden flex items-center justify-between overflow-x-auto no-scrollbar border-t border-border/60 bg-card/75 backdrop-blur-sm px-2 py-1.5">
+      <div className="xl:hidden flex items-center justify-between overflow-x-auto no-scrollbar border-t border-border/60 bg-card/75 backdrop-blur-sm px-2 py-1.5">
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive =
