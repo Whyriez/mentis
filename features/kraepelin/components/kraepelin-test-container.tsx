@@ -11,6 +11,7 @@ import { KraepelinTestEngine } from "./kraepelin-test-engine";
 import { KraepelinResultView } from "./kraepelin-result-view";
 import { KraepelinEvaluator } from "../services/kraepelin-evaluator";
 import { submitKraepelinAttemptAction } from "../actions/kraepelin-actions";
+import { PracticeSaveStatus, type SaveStatus } from "@/features/quiz/components/practice-save-status";
 
 type TestState = "config" | "active" | "result";
 
@@ -25,9 +26,14 @@ export function KraepelinTestContainer() {
   });
 
   const [metrics, setMetrics] = useState<KraepelinMetrics | null>(null);
-  const [earnedXP, setEarnedXP] = useState<number>(50);
+  const [earnedXP, setEarnedXP] = useState(0);
+  const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
+  const [sessionId, setSessionId] = useState("");
 
   const handleStart = (config: KraepelinConfig) => {
+    setSessionId(crypto.randomUUID());
+    setEarnedXP(0);
+    setSaveStatus("idle");
     setActiveConfig(config);
     setTestState("active");
   };
@@ -40,17 +46,22 @@ export function KraepelinTestContainer() {
     setMetrics(computedMetrics);
     setTestState("result");
 
-    // Persist attempt and award XP via server action
+    await save(computedMetrics);
+  };
+
+  const save = async (computedMetrics: KraepelinMetrics) => {
+    setSaveStatus("saving");
     try {
       const res = await submitKraepelinAttemptAction({
-        metrics: computedMetrics,
+        id: sessionId,
+        totalAnswered: computedMetrics.totalAnswered,
+        accuracyPercent: computedMetrics.accuracyPercent,
         columnCount: activeConfig.columnCount,
       });
-      if (res?.earnedXP) {
-        setEarnedXP(res.earnedXP);
-      }
+      setEarnedXP(res.earnedXP);
+      setSaveStatus(res.success ? (res.saved === false ? "guest" : "idle") : "failed");
     } catch {
-      // Graceful fallback
+      setSaveStatus("failed");
     }
   };
 
@@ -77,11 +88,10 @@ export function KraepelinTestContainer() {
       )}
 
       {testState === "result" && metrics && (
-        <KraepelinResultView
-          metrics={metrics}
-          earnedXP={earnedXP}
-          onRetry={handleRetry}
-        />
+        <>
+          <PracticeSaveStatus status={saveStatus} onRetry={() => void save(metrics)} />
+          <KraepelinResultView metrics={metrics} earnedXP={earnedXP} onRetry={handleRetry} saving={saveStatus === "saving"} />
+        </>
       )}
     </div>
   );

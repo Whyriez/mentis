@@ -4,6 +4,7 @@
 Displays:
 - Today's goal
 - Study streak
+- The header and dashboard use the same streak, calculated from saved, completed quiz and practice attempts, including guided arithmetic and Kraepelin. A day follows Asia/Makassar (WITA). Multiple completed attempts on one day count once. The streak stays active through the day after the latest completion.
 - Progress
 - Continue learning
 - Recent quiz
@@ -71,7 +72,7 @@ Wrong answers are scheduled for spaced repetition.
 - Procedural distractors generation and step-by-step mental shortcut explanations
 - Hitung Cepat is available from arithmetic practice and the lessons menu at `/arithmetic/hitung-cepat`. It covers 2-digit and 3-digit multiplication, division by 5 and by factors, all four fraction operations, decimal multiplication, and addition by rounding and adjusting.
 - Each technique introduces prerequisites and reveals one worked calculation step at a time. Learners then solve five untimed questions with immediate explanations and an end-of-round score. An immediate replay draws five questions outside the preceding round.
-- Decimal answers accept a comma or point without grouping separators. Fraction answers use `a/b` and accept equivalent fractions or an exact whole-number result. Guided practice runs in the browser and scores last for the current round.
+- Decimal answers accept a comma or point without grouping separators. Fraction answers use `a/b` and accept equivalent fractions or an exact whole-number result. Guided practice runs in the browser. A signed-in learner's completed round summary is saved to the account, counts toward the streak, and can be retried if saving fails.
 
 ## 10. Bilingual Support (ID / EN)
 - Real-time language switcher (`🇮🇩 ID` / `🇬🇧 EN`) accessible globally in Header and inside arithmetic/quiz views

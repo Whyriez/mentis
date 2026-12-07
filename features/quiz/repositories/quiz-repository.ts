@@ -88,28 +88,17 @@ export class QuizRepository {
     if (isUuid) return moduleId;
 
     const cleanSlug = moduleId.replace(/^mod-arithmetic-/, "").replace(/^mod-/, "");
-    if (/^mod-arithmetic-(remainder|zero|mixed)$/.test(moduleId)) {
-      const { data: arithmeticModule } = await supabase
-        .from("modules")
-        .select("id")
-        .eq("slug", "mental-math-speed")
-        .maybeSingle();
-
-      return arithmeticModule?.id ?? null;
-    }
-
-    const { data: mod } = await supabase
+    const { data: modules } = await supabase
       .from("modules")
-      .select("id")
-      .or(`slug.ilike.%${cleanSlug}%,slug.eq.mental-math-speed`)
-      .limit(1)
-      .single();
-
-    if (mod?.id) return mod.id;
+      .select("id, slug")
+      .in("slug", [...new Set([cleanSlug, "mental-math-speed"])]);
+    const matchedModule = modules?.find((item) => item.slug === cleanSlug) ?? modules?.[0];
+    if (matchedModule) return matchedModule.id;
 
     const { data: anyMod } = await supabase
       .from("modules")
       .select("id")
+      .order("order_index")
       .limit(1)
       .single();
 
@@ -192,7 +181,8 @@ export class QuizRepository {
           score,
           finished_at: new Date().toISOString(),
         })
-        .eq("id", attemptId);
+        .eq("id", attemptId)
+        .is("finished_at", null);
 
       return !error;
     } catch {

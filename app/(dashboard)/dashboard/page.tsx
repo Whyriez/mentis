@@ -1,7 +1,8 @@
 import { Metadata } from "next";
 import { Brain, Sparkles, AlertTriangle, CheckCircle2, Activity } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { createClient, getCurrentUser } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/supabase/server";
+import { getLearnerProfile } from "@/features/gamification/repositories/gamification-repository";
 import { ContinueLearningCard } from "@/features/dashboard/components/continue-learning-card";
 import { TodaysGoalCard } from "@/features/dashboard/components/todays-goal-card";
 import { CurrentStreakCard } from "@/features/dashboard/components/current-streak-card";
@@ -30,19 +31,15 @@ const gamificationService = new GamificationService();
 export default async function DashboardPage() {
   const user = await getCurrentUser();
   const userId = user?.id || "guest";
-  const supabase = await createClient();
 
   // Concurrently fetch profile and all dashboard services in parallel
-  const [profileResult, analytics, roadmapSummary, gamification] = await Promise.all([
-    userId !== "guest"
-      ? supabase.from("profiles").select("full_name, daily_goal_minutes").eq("user_id", userId).single()
-      : Promise.resolve({ data: null }),
+  const [profile, analytics, roadmapSummary, gamification] = await Promise.all([
+    getLearnerProfile(userId),
     analyticsService.getUserAnalytics(userId),
     roadmapService.getUserRoadmap(userId),
     gamificationService.getUserGamificationProfile(userId),
   ]);
 
-  const profile = profileResult.data;
   const userName = profile?.full_name || user?.user_metadata?.full_name || user?.email?.split("@")[0] || "Learner";
   const targetMinutes = profile?.daily_goal_minutes || 20;
 
@@ -67,13 +64,6 @@ export default async function DashboardPage() {
     completedMinutes: analytics.totalStudyMinutes,
     drillsCompleted: analytics.totalAttempts,
     targetDrills: 5,
-  };
-
-  const streakCardData = {
-    currentStreak: gamification.streak.currentStreak,
-    longestStreak: gamification.streak.longestStreak,
-    isStreakActiveToday: gamification.streak.isStreakActiveToday,
-    activeDaysOfWeek: gamification.streak.activeDaysOfWeek,
   };
 
   const latestQuizData = latestAttempt
@@ -124,7 +114,7 @@ export default async function DashboardPage() {
       {/* Level Progression & Daily Streak Widgets */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <XPLevelCard levelInfo={gamification.levelInfo} />
-        <StreakWidget streak={gamification.streak} />
+        {gamification.streak && <StreakWidget streak={gamification.streak} />}
       </div>
 
       {/* Daily Mission & Spaced Repetition Widgets */}
@@ -185,7 +175,7 @@ export default async function DashboardPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <ContinueLearningCard currentModule={continueModuleData} />
         <TodaysGoalCard goalData={goalData} />
-        <CurrentStreakCard streakData={streakCardData} />
+        {gamification.streak ? <CurrentStreakCard streakData={gamification.streak} /> : <p role="status" className="text-sm text-muted-foreground">Could not load your streak.</p>}
         <LatestQuizCard quizData={latestQuizData} />
         <OverallProgressCard accuracy={analytics.overallAccuracy} totalQuestions={analytics.totalQuestionsAnswered} />
       </div>

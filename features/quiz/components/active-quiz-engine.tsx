@@ -20,6 +20,7 @@ import { Badge } from "@/components/ui/badge";
 import { Question } from "../types";
 import { QuizResultView, UserAnswerRecord } from "./quiz-result-view";
 import { submitQuizAttemptAction } from "../actions/quiz-actions";
+import { PracticeSaveStatus, type SaveStatus } from "./practice-save-status";
 import { useLanguage } from "@/components/providers/language-provider";
 
 export type QuizInputMode = "mcq" | "direct";
@@ -29,7 +30,7 @@ interface ActiveQuizEngineProps {
   secondsPerQuestion: number;
   attemptId?: string | null;
   inputMode?: QuizInputMode;
-  onComplete?: (records: UserAnswerRecord[]) => Promise<{ success: boolean }>;
+  onComplete?: (records: UserAnswerRecord[]) => Promise<{ success: boolean; saved?: boolean }>;
   onRestart?: () => void;
   arithmetic?: boolean;
   restarting?: boolean;
@@ -59,7 +60,7 @@ export function ActiveQuizEngine({
   const runningSince = useRef(0);
   const elapsedBeforePause = useRef(0);
   const lastAnsweredIndex = useRef(-1);
-  const [saveStatus, setSaveStatus] = useState<"idle" | "saving" | "failed">("idle");
+  const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
 
   const elapsedTime = useCallback(() => elapsedBeforePause.current +
     (runningSince.current ? performance.now() - runningSince.current : 0), []);
@@ -94,7 +95,7 @@ export function ActiveQuizEngine({
   const persist = useCallback(async (completedRecords: UserAnswerRecord[]) => {
     setSaveStatus("saving");
     try {
-      const result = onComplete
+      const result: { success: boolean; saved?: boolean } = onComplete
         ? await onComplete(completedRecords)
         : await submitQuizAttemptAction({
             attemptId,
@@ -102,7 +103,7 @@ export function ActiveQuizEngine({
             lessonId: currentQuestion.lessonId,
             records: completedRecords,
           });
-      setSaveStatus(result.success ? "idle" : "failed");
+      setSaveStatus(result.success ? (result.saved === false ? "guest" : "idle") : "failed");
     } catch {
       setSaveStatus("failed");
     }
@@ -223,16 +224,7 @@ export function ActiveQuizEngine({
   if (isFinished) {
     return (
       <>
-      {saveStatus !== "idle" && (
-        <div className="mb-3 flex flex-wrap items-center gap-3 text-sm">
-          <p role="status">
-            {saveStatus === "saving"
-              ? (language === "id" ? "Menyimpan hasil…" : "Saving results…")
-              : (language === "id" ? "Hasil sesi belum tersimpan ke akun." : "This session’s results could not be saved to your account.")}
-          </p>
-          {saveStatus === "failed" && <Button type="button" size="sm" variant="outline" onClick={() => void persist(records)}>{language === "id" ? "Coba simpan lagi" : "Retry saving"}</Button>}
-        </div>
-      )}
+      <PracticeSaveStatus status={saveStatus} onRetry={() => void persist(records)} />
       <QuizResultView
         records={records}
         totalQuestions={questions.length}

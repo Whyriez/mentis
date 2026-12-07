@@ -26,12 +26,14 @@ interface KraepelinResultViewProps {
   metrics: KraepelinMetrics;
   earnedXP?: number;
   onRetry: () => void;
+  saving?: boolean;
 }
 
 export function KraepelinResultView({
   metrics,
   earnedXP = 50,
   onRetry,
+  saving = false,
 }: KraepelinResultViewProps) {
   const { t } = useLanguage();
   const k = t.kraepelin;
@@ -235,6 +237,7 @@ export function KraepelinResultView({
         <Button
           size="lg"
           onClick={onRetry}
+          disabled={saving}
           className="w-full sm:w-auto font-bold gap-2 shadow-md"
         >
           <RotateCcw className="h-4 w-4" />

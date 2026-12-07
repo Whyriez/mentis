@@ -34,7 +34,8 @@ export async function proxy(request: NextRequest) {
   }
 
   if (!isAdminRoute) {
-    await supabase.auth.getClaims();
+    // Only refresh cookies here. Server consumers still authenticate with getUser().
+    await supabase.auth.getSession();
     return withSession(NextResponse.next({ request }));
   }
 

@@ -9,8 +9,8 @@
 - daily_goal_minutes
 - roadmap_target_months
 - total_xp (default: 0)
-- current_streak (default: 0, dynamically derived from quiz_attempts)
-- longest_streak (default: 0)
+- current_streak (legacy profile field, default: 0)
+- longest_streak (legacy profile field, default: 0)
 - last_active_at
 - created_at
 - updated_at
@@ -52,6 +52,7 @@
 - source(ai|admin)
 
 ## quiz_attempts
+- Learner streaks use unique WITA calendar dates from `finished_at` for attempts with at least one question. Incomplete attempts are ignored. Retried generated-practice saves reuse the same attempt ID.
 - id
 - user_id
 - module_id

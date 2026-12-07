@@ -23,8 +23,10 @@ export class AnalyticsService {
       userId = user?.id || "guest";
     }
 
-    const attempts = await this.repository.getUserAttempts(userId);
-    const progress = await this.repository.getUserProgress(userId);
+    const [attempts, progress] = await Promise.all([
+      this.repository.getUserAttempts(userId),
+      this.repository.getUserProgress(userId),
+    ]);
 
     // If zero attempts in database, return real zero initial state instead of dummy values
     if (attempts.length === 0) {

@@ -1,6 +1,5 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -18,35 +17,25 @@ import { cn } from "@/lib/utils";
 import { ThemeToggle } from "./theme-toggle";
 import { LanguageToggle } from "./language-toggle";
 import { UserNav } from "./user-nav";
-import { createClient } from "@/lib/supabase/client";
 import { useLanguage } from "@/components/providers/language-provider";
 
 export interface HeaderProps {
   userName?: string;
   userEmail?: string;
   avatarUrl?: string;
-  streakDays?: number;
+  streakDays?: number | null;
+  pending?: boolean;
 }
 
 export function Header({
-  userName: initialUserName,
-  userEmail: initialUserEmail,
-  avatarUrl: initialAvatarUrl,
-  streakDays: initialStreakDays,
+  userName = "",
+  userEmail = "",
+  avatarUrl = "",
+  streakDays = null,
+  pending = false,
 }: HeaderProps) {
   const pathname = usePathname();
   const { t } = useLanguage();
-  const [clientData, setClientData] = useState<{
-    userName?: string;
-    userEmail?: string;
-    avatarUrl?: string;
-    streakDays?: number;
-  }>({});
-
-  const userName = initialUserName ?? clientData.userName ?? "";
-  const userEmail = initialUserEmail ?? clientData.userEmail ?? "";
-  const avatarUrl = initialAvatarUrl ?? clientData.avatarUrl ?? "";
-  const streakDays = initialStreakDays ?? clientData.streakDays ?? 0;
 
   const navItems = [
     { label: t.nav.dashboard, href: "/dashboard", icon: LayoutDashboard },
@@ -57,33 +46,6 @@ export function Header({
     { label: t.nav.analytics, href: "/analytics", icon: BarChart3 },
     { label: t.nav.roadmap, href: "/roadmap", icon: Map },
   ];
-
-  useEffect(() => {
-    // Only attempt client-side user retrieval if not provided by server context
-    if (initialUserEmail === undefined && initialUserName === undefined) {
-      const supabase = createClient();
-      supabase.auth.getUser().then(async (res) => {
-        const user = res.data?.user;
-        if (user) {
-          const fallbackName =
-            user.user_metadata?.full_name || user.email?.split("@")[0] || "Learner";
-
-          const { data: profile } = await supabase
-            .from("profiles")
-            .select("full_name, avatar_url, current_streak")
-            .eq("user_id", user.id)
-            .single();
-
-          setClientData({
-            userEmail: user.email || "",
-            userName: profile?.full_name || fallbackName,
-            avatarUrl: profile?.avatar_url || "",
-            streakDays: profile?.current_streak ?? 0,
-          });
-        }
-      });
-    }
-  }, [initialUserEmail, initialUserName]);
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-border/80 bg-background/80 backdrop-blur-md">
@@ -129,16 +91,16 @@ export function Header({
           {/* Streak Counter */}
           <div className="flex items-center gap-1.5 px-2 py-1 sm:px-3 sm:py-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400 text-xs font-bold shadow-xs shrink-0">
             <Flame className="h-4 w-4 fill-amber-500 text-amber-500" />
-            <span>{streakDays} <span className="hidden sm:inline">{t.nav.dayStreak}</span></span>
+            <span>{streakDays ?? "?"} <span className="hidden sm:inline">{t.nav.dayStreak}</span></span>
           </div>
 
           <LanguageToggle size="sm" />
           <ThemeToggle />
-          <UserNav
+          {pending ? <div aria-hidden="true" className="size-8 animate-pulse rounded-full bg-muted" /> : <UserNav
             userName={userName}
             userEmail={userEmail}
             avatarUrl={avatarUrl}
-          />
+          />}
         </div>
       </div>
 

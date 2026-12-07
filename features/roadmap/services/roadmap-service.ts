@@ -15,11 +15,12 @@ export class RoadmapService {
   }
 
   async getUserRoadmap(userId: string = "guest"): Promise<UserRoadmapSummary> {
-    const rawRecord = await this.repository.getUserRoadmap(userId);
-    const reviewQueue = await this.repository.getReviewQueue(userId);
-
-    const attempts = await this.analyticsRepository.getUserAttempts(userId);
-    const progress = await this.analyticsRepository.getUserProgress(userId);
+    const [rawRecord, reviewQueue, attempts, progress] = await Promise.all([
+      this.repository.getUserRoadmap(userId),
+      this.repository.getReviewQueue(userId),
+      this.analyticsRepository.getUserAttempts(userId),
+      this.analyticsRepository.getUserProgress(userId),
+    ]);
 
     const completedLessonsCount = progress.filter((p) => p.completed).length;
     const totalQuestionsAnswered = attempts.reduce((acc, a) => acc + (a.total_questions || 0), 0);

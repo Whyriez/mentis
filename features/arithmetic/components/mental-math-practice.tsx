@@ -6,6 +6,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { EmptyState } from "@/components/ui/ui-states";
 import { useLanguage } from "@/components/providers/language-provider";
+import { saveCompletedPracticeAction } from "@/features/quiz/actions/quiz-actions";
+import { PracticeSaveStatus, type SaveStatus } from "@/features/quiz/components/practice-save-status";
 import { checkMentalMathAnswer, localizeMath, type MentalMathProblem } from "../services/mental-math";
 
 export function CalculationSteps({ steps }: { steps: string[] }) {
@@ -17,7 +19,9 @@ export function CalculationSteps({ steps }: { steps: string[] }) {
   );
 }
 
-export function MentalMathPractice({ questions, onRepeat, onExample }: {
+export function MentalMathPractice({ sessionId, startedAt, questions, onRepeat, onExample }: {
+  sessionId: string;
+  startedAt: number;
   questions: MentalMathProblem[];
   onRepeat: () => void;
   onExample: () => void;
@@ -29,6 +33,8 @@ export function MentalMathPractice({ questions, onRepeat, onExample }: {
   const [answer, setAnswer] = useState("");
   const [result, setResult] = useState<boolean | null>(null);
   const [invalid, setInvalid] = useState(false);
+  const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
+  const duration = useRef(0);
   const input = useRef<HTMLInputElement>(null);
   const next = useRef<HTMLButtonElement>(null);
   const summary = useRef<HTMLHeadingElement>(null);
@@ -57,7 +63,28 @@ export function MentalMathPractice({ questions, onRepeat, onExample }: {
     }
     setInvalid(false);
     setResult(correct);
-    if (correct) setScore(score + 1);
+    const correctCount = score + Number(correct);
+    setScore(correctCount);
+    if (index + 1 === questions.length) {
+      duration.current = Math.min(86_400_000, Date.now() - startedAt);
+      void save(correctCount);
+    }
+  }
+
+  async function save(correctCount: number) {
+    setSaveStatus("saving");
+    try {
+      const result = await saveCompletedPracticeAction({
+        id: sessionId,
+        moduleId: "mod-mental-math-speed",
+        totalQuestions: questions.length,
+        correctCount,
+        durationMs: duration.current,
+      });
+      setSaveStatus(result.success ? (result.saved ? "idle" : "guest") : "failed");
+    } catch {
+      setSaveStatus("failed");
+    }
   }
 
   function advance() {
@@ -84,9 +111,10 @@ export function MentalMathPractice({ questions, onRepeat, onExample }: {
         <h3 ref={summary} tabIndex={-1} className="text-xl font-bold">{id ? "Latihan selesai" : "Practice complete"}</h3>
         <p>{id ? `${score} dari ${questions.length} jawaban benar.` : `${score} of ${questions.length} answers correct.`}</p>
         <div className="flex flex-wrap gap-2">
-          <Button type="button" onClick={onRepeat}>{id ? "Latihan lagi" : "Practice again"}</Button>
-          <Button type="button" variant="outline" onClick={onExample}>{id ? "Lihat contoh lagi" : "Review example"}</Button>
+          <Button type="button" disabled={saveStatus === "saving"} onClick={onRepeat}>{id ? "Latihan lagi" : "Practice again"}</Button>
+          <Button type="button" disabled={saveStatus === "saving"} variant="outline" onClick={onExample}>{id ? "Lihat contoh lagi" : "Review example"}</Button>
         </div>
+        <PracticeSaveStatus status={saveStatus} onRetry={() => void save(score)} />
       </div>
     );
   }

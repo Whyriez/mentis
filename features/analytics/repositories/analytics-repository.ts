@@ -32,6 +32,8 @@ const fetchUserAttemptsCached = cache(async (userId: string): Promise<RawAttempt
       .from("quiz_attempts")
       .select("*, modules(title, slug)")
       .eq("user_id", userId)
+      .not("finished_at", "is", null)
+      .gt("total_questions", 0)
       .order("started_at", { ascending: false });
 
     if (error || !data) return [];

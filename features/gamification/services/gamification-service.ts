@@ -1,9 +1,9 @@
-import { GamificationRepository } from "../repositories/gamification-repository";
+import { getLearnerProfile } from "../repositories/gamification-repository";
+import { getUserStreak } from "../repositories/streak-repository";
 import { AnalyticsRepository } from "@/features/analytics/repositories/analytics-repository";
 import {
   UserGamificationProfile,
   LevelInfo,
-  DailyStreakData,
   Achievement,
   WeeklyChallenge,
 } from "../types";
@@ -25,11 +25,9 @@ export const XP_CONFIG: XPAwardConfig = {
 };
 
 export class GamificationService {
-  private repository: GamificationRepository;
   private analyticsRepository: AnalyticsRepository;
 
   constructor() {
-    this.repository = new GamificationRepository();
     this.analyticsRepository = new AnalyticsRepository();
   }
 
@@ -37,9 +35,12 @@ export class GamificationService {
    * Get complete gamification profile for user
    */
   async getUserGamificationProfile(userId: string = "guest"): Promise<UserGamificationProfile> {
-    const rawData = await this.repository.getUserGamificationData(userId);
-    const attempts = await this.analyticsRepository.getUserAttempts(userId);
-    const progress = await this.analyticsRepository.getUserProgress(userId);
+    const [rawData, attempts, progress, streak] = await Promise.all([
+      getLearnerProfile(userId),
+      this.analyticsRepository.getUserAttempts(userId),
+      this.analyticsRepository.getUserProgress(userId),
+      getUserStreak(userId),
+    ]);
 
     const completedLessonsCount = progress.filter((p) => p.completed).length;
     const totalAttempts = attempts.length;
@@ -48,16 +49,9 @@ export class GamificationService {
     const totalXP = rawData?.total_xp ?? 0;
 
     const levelInfo = this.calculateLevel(totalXP);
-    const streak = this.calculateStreak(attempts, rawData?.current_streak, rawData?.longest_streak);
-
-    // Sync validated streak to database if different from stale database record
-    if (userId && userId !== "guest" && (streak.currentStreak !== rawData?.current_streak || streak.longestStreak !== rawData?.longest_streak)) {
-      this.repository.syncUserStreak(userId, streak.currentStreak, streak.longestStreak);
-    }
-
     const achievements = this.getAchievements(
       totalXP,
-      streak.currentStreak,
+      streak?.currentStreak ?? 0,
       completedLessonsCount,
       totalAttempts,
       totalQuestionsAnswered
@@ -115,127 +109,6 @@ export class GamificationService {
       nextLevelXP,
       progressPercent,
       xpToNextLevel,
-    };
-  }
-
-  /**
-   * Calculate Daily Streak & Milestones dynamically based on actual activity dates
-   */
-  calculateStreak(
-    attempts: Array<{ started_at?: string; finished_at?: string | null }>,
-    storedCurrentStreak?: number,
-    storedLongestStreak?: number
-  ): DailyStreakData {
-    const now = new Date();
-    const dayOfWeek = now.getDay();
-    const diffToMonday = (dayOfWeek + 6) % 7;
-    const monday = new Date(now);
-    monday.setDate(now.getDate() - diffToMonday);
-    monday.setHours(0, 0, 0, 0);
-
-    const activeDaysOfWeek = [false, false, false, false, false, false, false];
-
-    // If no activity attempts exist, a new/fresh user starts at 0 streak
-    if (!attempts || attempts.length === 0) {
-      return {
-        currentStreak: 0,
-        longestStreak: 0,
-        lastActiveDate: "None",
-        isStreakActiveToday: false,
-        activeDaysOfWeek,
-        milestones: [
-          { days: 7, reached: false, title: "7-Day Habit Starter" },
-          { days: 30, reached: false, title: "30-Day Speed Demon" },
-          { days: 100, reached: false, title: "100-Day Math Master" },
-        ],
-      };
-    }
-
-    // Extract unique activity dates in YYYY-MM-DD
-    const uniqueDates = Array.from(
-      new Set(
-        attempts
-          .map((a) => a.started_at || a.finished_at)
-          .filter(Boolean)
-          .map((dateStr) => {
-            const d = new Date(dateStr as string);
-            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-          })
-      )
-    ).sort().reverse(); // newest first
-
-    // Populate active days for Monday to Sunday of the current week
-    for (let i = 0; i < 7; i++) {
-      const d = new Date(monday);
-      d.setDate(monday.getDate() + i);
-      const dStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-      if (uniqueDates.includes(dStr)) {
-        activeDaysOfWeek[i] = true;
-      }
-    }
-
-    const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-
-    const yesterday = new Date(now);
-    yesterday.setDate(yesterday.getDate() - 1);
-    const yesterdayStr = `${yesterday.getFullYear()}-${String(yesterday.getMonth() + 1).padStart(2, "0")}-${String(yesterday.getDate()).padStart(2, "0")}`;
-
-    const isStreakActiveToday = uniqueDates.includes(todayStr);
-    const practicedYesterday = uniqueDates.includes(yesterdayStr);
-
-    let currentStreak = 0;
-
-    if (isStreakActiveToday || practicedYesterday) {
-      // Walk backward consecutive days starting from today (if active today) or yesterday
-      const checkDate = isStreakActiveToday ? new Date(now) : new Date(yesterday);
-      while (true) {
-        const checkStr = `${checkDate.getFullYear()}-${String(checkDate.getMonth() + 1).padStart(2, "0")}-${String(checkDate.getDate()).padStart(2, "0")}`;
-        if (uniqueDates.includes(checkStr)) {
-          currentStreak++;
-          checkDate.setDate(checkDate.getDate() - 1);
-        } else {
-          break;
-        }
-      }
-    } else {
-      // Inactive today and yesterday -> streak has lapsed (0)
-      currentStreak = 0;
-    }
-
-    // Compute maximum historical streak
-    let maxHistorical = currentStreak;
-    if (uniqueDates.length > 0) {
-      const sortedAsc = [...uniqueDates].sort();
-      let tempStreak = 1;
-      let maxStreak = 1;
-      for (let i = 1; i < sortedAsc.length; i++) {
-        const prev = new Date(sortedAsc[i - 1]);
-        const curr = new Date(sortedAsc[i]);
-        const diffDays = Math.round((curr.getTime() - prev.getTime()) / (1000 * 60 * 60 * 24));
-        if (diffDays === 1) {
-          tempStreak++;
-          if (tempStreak > maxStreak) maxStreak = tempStreak;
-        } else if (diffDays > 1) {
-          tempStreak = 1;
-        }
-      }
-      maxHistorical = Math.max(maxStreak, currentStreak);
-    }
-
-    const longestStreak = maxHistorical;
-    const lastActiveDate = uniqueDates[0] || (currentStreak > 0 ? "Today" : "None");
-
-    return {
-      currentStreak,
-      longestStreak,
-      lastActiveDate,
-      isStreakActiveToday,
-      activeDaysOfWeek,
-      milestones: [
-        { days: 7, reached: currentStreak >= 7, title: "7-Day Habit Starter" },
-        { days: 30, reached: currentStreak >= 30, title: "30-Day Speed Demon" },
-        { days: 100, reached: currentStreak >= 100, title: "100-Day Math Master" },
-      ],
     };
   }
 

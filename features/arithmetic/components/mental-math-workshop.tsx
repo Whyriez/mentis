@@ -16,7 +16,7 @@ export function MentalMathWorkshop() {
   const [topicIndex, setTopicIndex] = useState(0);
   const [techniqueIndex, setTechniqueIndex] = useState(0);
   const [visibleSteps, setVisibleSteps] = useState(0);
-  const [practice, setPractice] = useState<{ round: number; questions: MentalMathProblem[] } | null>(null);
+  const [practice, setPractice] = useState<{ id: string; startedAt: number; questions: MentalMathProblem[] } | null>(null);
   const topic = mentalMathTopics[topicIndex];
   const technique = topic.techniques[techniqueIndex];
   const { example } = technique;
@@ -28,7 +28,8 @@ export function MentalMathWorkshop() {
 
   function beginPractice() {
     setPractice({
-      round: (practice?.round ?? 0) + 1,
+      id: crypto.randomUUID(),
+      startedAt: Date.now(),
       questions: makePracticeSet(technique.pool, practice?.questions ?? []),
     });
   }
@@ -82,7 +83,7 @@ export function MentalMathWorkshop() {
           {practice ? (
             <>
               <Button type="button" variant="outline" size="sm" onClick={resetExample}>{id ? "Kembali ke contoh" : "Back to example"}</Button>
-              <MentalMathPractice key={practice.round} questions={practice.questions} onRepeat={beginPractice} onExample={resetExample} />
+              <MentalMathPractice key={practice.id} sessionId={practice.id} startedAt={practice.startedAt} questions={practice.questions} onRepeat={beginPractice} onExample={resetExample} />
             </>
           ) : (
             <>

@@ -7,6 +7,7 @@ export interface StreakCardData {
   currentStreak: number;
   longestStreak: number;
   isStreakActiveToday?: boolean;
+  todayIndex: number;
   activeDaysOfWeek?: boolean[]; // 7 items for Mon-Sun
 }
 
@@ -22,9 +23,7 @@ export function CurrentStreakCard({ streakData }: CurrentStreakCardProps) {
   // Day names M, T, W, T, F, S, S (Mon - Sun)
   const dayLabels = ["M", "T", "W", "T", "F", "S", "S"];
   
-  // Calculate today's index (0 = Mon, 6 = Sun)
-  const now = new Date();
-  const dayIndex = (now.getDay() + 6) % 7; 
+  const dayIndex = streakData?.todayIndex;
 
   const activeDays = streakData?.activeDaysOfWeek || [
     false,

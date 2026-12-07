@@ -14,6 +14,7 @@ export interface DailyStreakData {
   lastActiveDate: string;
   isStreakActiveToday: boolean;
   activeDaysOfWeek?: boolean[];
+  todayIndex: number;
   milestones: Array<{ days: number; reached: boolean; title: string }>;
 }
 
@@ -44,7 +45,7 @@ export interface WeeklyChallenge {
 export interface UserGamificationProfile {
   totalXP: number;
   levelInfo: LevelInfo;
-  streak: DailyStreakData;
+  streak: DailyStreakData | null;
   achievements: Achievement[];
   weeklyChallenge: WeeklyChallenge;
   recentUnlocks: Achievement[];

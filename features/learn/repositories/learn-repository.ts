@@ -1,4 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
+import { createClient as createPublicClient } from "@supabase/supabase-js";
+import { unstable_cache } from "next/cache";
 import { cache } from "react";
 import { multiplicationModule } from "../data/multiplication-module";
 import { LessonData, ModuleData } from "../types";
@@ -111,15 +113,25 @@ export const defaultModulesCatalog: ModuleData[] = [
   },
 ];
 
+const getPublicModuleRows = unstable_cache(async () => {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  if (!url || !key) return [];
+  const supabase = createPublicClient(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data, error } = await supabase
+    .from("modules")
+    .select("id, title, slug, description, difficulty")
+    .order("order_index");
+  if (error) throw error;
+  return data;
+}, ["public-module-catalog"], { revalidate: 60 });
+
 const fetchModulesCached = cache(async (): Promise<ModuleData[]> => {
   try {
-    const supabase = await createClient();
-    const { data, error } = await supabase
-      .from("modules")
-      .select("*")
-      .order("order_index", { ascending: true });
-
-    if (error || !data || data.length === 0) {
+    const data = await getPublicModuleRows();
+    if (!data?.length) {
       return defaultModulesCatalog;
     }
 
