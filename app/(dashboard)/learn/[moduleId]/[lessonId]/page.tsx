@@ -1,3 +1,4 @@
+import { Localized as L } from "@/components/ui/localized";
 import { Metadata } from "next";
 import { LearnService } from "@/features/learn/services/learn-service";
 import { LessonViewer } from "@/features/learn/components/lesson-viewer";
@@ -32,8 +33,8 @@ export default async function LessonPage({ params }: LessonPageProps) {
   if (!moduleData || !lesson) {
     return (
       <EmptyState
-        title="Lesson Not Found"
-        description="The requested lesson module could not be found or has been moved."
+        title={<L id="Materi tidak ditemukan" en="Lesson Not Found" />}
+        description={<L id="Materi ini tidak tersedia atau sudah dipindahkan." en="The requested lesson could not be found or has been moved." />}
       />
     );
   }

@@ -1,5 +1,8 @@
 "use client";
 
+
+import { LearnerTerm, Localized as L } from "@/components/ui/localized";
+
 import React from "react";
 import { Award, Zap } from "lucide-react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -14,9 +17,9 @@ export function XPLevelCard({ levelInfo }: { levelInfo: LevelInfo }) {
         <div className="flex items-center gap-2">
           <Badge variant="default" className="text-xs font-extrabold px-2.5 py-0.5 gap-1">
             <Award className="h-3.5 w-3.5" />
-            Level {levelInfo.level}
+            <L id="Tingkat " en="Level " /> {levelInfo.level}
           </Badge>
-          <span className="text-sm font-bold text-foreground">{levelInfo.title}</span>
+          <span className="text-sm font-bold text-foreground"><LearnerTerm text={levelInfo.title} /></span>
         </div>
 
         <div className="flex items-center gap-1 text-xs font-bold text-primary">
@@ -30,9 +33,7 @@ export function XPLevelCard({ levelInfo }: { levelInfo: LevelInfo }) {
 
         <div className="flex justify-between items-center text-xs">
           <span className="text-muted-foreground font-medium">
-            {levelInfo.xpToNextLevel > 0
-              ? `${levelInfo.xpToNextLevel} XP needed for Level ${levelInfo.level + 1}`
-              : "Max Level Reached!"}
+            <L id={levelInfo.xpToNextLevel > 0 ? `Butuh ${levelInfo.xpToNextLevel} XP untuk tingkat ${levelInfo.level + 1}` : "Tingkat tertinggi tercapai"} en={levelInfo.xpToNextLevel > 0 ? `${levelInfo.xpToNextLevel} XP needed for level ${levelInfo.level + 1}` : "Max level reached"} />
           </span>
           <span className="font-bold text-foreground">{levelInfo.progressPercent}%</span>
         </div>

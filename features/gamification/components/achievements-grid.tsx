@@ -1,5 +1,8 @@
 "use client";
 
+
+import { LearnerTerm, Localized as L } from "@/components/ui/localized";
+
 import React from "react";
 import { Trophy, Lock } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,10 +16,10 @@ export function AchievementsGrid({ achievements }: { achievements: Achievement[]
       <CardHeader className="pb-2 flex flex-row items-center justify-between">
         <CardTitle className="text-base font-bold flex items-center gap-2">
           <Trophy className="h-4 w-4 text-warning" />
-          Badges & Achievements
+          <L id="Lencana dan pencapaian" en="Badges & Achievements" />
         </CardTitle>
         <span className="text-xs text-muted-foreground font-semibold">
-          {achievements.filter((a) => a.isUnlocked).length} / {achievements.length} Unlocked
+          {achievements.filter((a) => a.isUnlocked).length} / {achievements.length} <L id=" terbuka" en=" Unlocked" />
         </span>
       </CardHeader>
 
@@ -48,13 +51,13 @@ export function AchievementsGrid({ achievements }: { achievements: Achievement[]
 
                 <div className="space-y-1 flex-1">
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-foreground">{item.title}</span>
+                    <span className="font-bold text-foreground"><LearnerTerm text={item.title} /></span>
                     <Badge variant={item.isUnlocked ? "accent" : "outline"} className="text-[10px]">
                       +{item.rewardXP} XP
                     </Badge>
                   </div>
 
-                  <p className="text-[11px] text-muted-foreground line-clamp-1">{item.description}</p>
+                  <p className="text-[11px] text-muted-foreground line-clamp-1"><LearnerTerm text={item.description} /></p>
 
                   <div className="pt-1 space-y-1">
                     <Progress value={percent} className="h-1.5" />

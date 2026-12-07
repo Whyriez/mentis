@@ -1,5 +1,7 @@
 "use client";
 
+import { Localized as L, LearnerTerm } from "@/components/ui/localized";
+
 import React, { useState } from "react";
 import { User, Target, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -66,7 +68,7 @@ export function SettingsForm({
           ) : (
             <AlertCircle className="h-4 w-4 shrink-0" />
           )}
-          <span>{message.text}</span>
+          <span><LearnerTerm text={message.text} /></span>
         </div>
       )}
 
@@ -74,24 +76,24 @@ export function SettingsForm({
         <CardHeader>
           <CardTitle className="text-lg font-bold flex items-center gap-2">
             <User className="h-5 w-5 text-primary" />
-            Profile Details
+            <L id="Rincian profil" en="Profile Details" />
           </CardTitle>
-          <CardDescription className="text-xs">Update your display name and email address.</CardDescription>
+          <CardDescription className="text-xs"><L id="Kelola nama tampilan dan alamat email akun." en="Update your display name and email address." /></CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="fullName">Full Name</Label>
+              <Label htmlFor="fullName"><L id="Nama lengkap" en="Full Name" /></Label>
               <Input
                 id="fullName"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                placeholder="Enter your full name"
+                autoComplete="name"
                 required
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="email">Email Address</Label>
+              <Label htmlFor="email"><L id="Alamat email" en="Email Address" /></Label>
               <Input id="email" value={initialEmail} disabled />
             </div>
           </div>
@@ -102,14 +104,14 @@ export function SettingsForm({
         <CardHeader>
           <CardTitle className="text-lg font-bold flex items-center gap-2">
             <Target className="h-5 w-5 text-success" />
-            Training Goals & Targets
+            <L id="Target latihan" en="Training Goals & Targets" />
           </CardTitle>
-          <CardDescription className="text-xs">Set daily target minutes and target completion window.</CardDescription>
+          <CardDescription className="text-xs"><L id="Atur durasi latihan harian dan target penyelesaian." en="Set daily target minutes and target completion window." /></CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="dailyGoal">Daily Target (Minutes)</Label>
+              <Label htmlFor="dailyGoal"><L id="Target harian (menit)" en="Daily Target (Minutes)" /></Label>
               <Input
                 id="dailyGoal"
                 type="number"
@@ -121,7 +123,7 @@ export function SettingsForm({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="roadmapTarget">Roadmap Target (Months)</Label>
+              <Label htmlFor="roadmapTarget"><L id="Target belajar (bulan)" en="Roadmap Target (Months)" /></Label>
               <Input
                 id="roadmapTarget"
                 type="number"
@@ -136,7 +138,7 @@ export function SettingsForm({
           <div className="pt-2 flex justify-end">
             <Button type="submit" disabled={isLoading} className="font-semibold shadow-xs gap-2">
               {isLoading && <Loader2 className="h-4 w-4 animate-spin" />}
-              Save Settings
+              <L id="Simpan pengaturan" en="Save Settings" />
             </Button>
           </div>
         </CardContent>

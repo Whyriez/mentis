@@ -1,5 +1,8 @@
 "use client";
 
+
+import { LearnerTerm, Localized as L } from "@/components/ui/localized";
+
 import React, { useState } from "react";
 import Link from "next/link";
 import {
@@ -43,11 +46,11 @@ export function LessonViewer({
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          Return to Learn Library
+          <L id="Kembali ke daftar materi" en="Return to Learn Library" />
         </Link>
 
         <Badge variant="outline" className="text-xs font-medium">
-          Lesson {lesson.orderIndex} of {totalLessons}
+          <L id="Materi " en="Lesson " /> {lesson.orderIndex} of {totalLessons}
         </Badge>
       </div>
 
@@ -57,23 +60,23 @@ export function LessonViewer({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-primary/20 bg-primary/10 text-primary text-xs font-bold">
               <BookOpen className="h-3.5 w-3.5" />
-              {lesson.moduleTitle}
+              <LearnerTerm text={lesson.moduleTitle} />
             </div>
             <div className="flex items-center gap-2">
-              <Badge variant="secondary">{lesson.difficulty}</Badge>
+              <Badge variant="secondary"><LearnerTerm text={lesson.difficulty} /></Badge>
               <div className="flex items-center gap-1 text-xs text-muted-foreground font-medium">
                 <Clock className="h-3.5 w-3.5" />
-                <span>{lesson.estimatedMinutes} mins</span>
+                <span>{lesson.estimatedMinutes} <L id=" menit" en=" mins" /></span>
               </div>
             </div>
           </div>
 
           <h1 className="mentis-heading">
-            {lesson.title}
+            <LearnerTerm text={lesson.title} />
           </h1>
 
           <CardDescription className="text-sm sm:text-base leading-relaxed text-muted-foreground">
-            {lesson.description}
+            <LearnerTerm text={lesson.description} />
           </CardDescription>
         </CardHeader>
 
@@ -81,7 +84,7 @@ export function LessonViewer({
           <div className="p-4 rounded-xl bg-muted/40 border border-border/50">
             <h4 className="text-xs font-bold uppercase text-primary tracking-wider mb-2 flex items-center gap-1.5">
               <Sparkles className="h-3.5 w-3.5" />
-              Learning Objectives
+              <L id="Tujuan belajar" en="Learning Objectives" />
             </h4>
             <ul className="space-y-1.5">
               {lesson.objectives.map((obj, idx) => (
@@ -108,7 +111,7 @@ export function LessonViewer({
           >
             <span className="flex items-center gap-1.5">
               <FileText className="h-4 w-4" />
-              Explanation
+              <L id="Penjelasan" en="Explanation" />
             </span>
           </button>
 
@@ -122,7 +125,7 @@ export function LessonViewer({
           >
             <span className="flex items-center gap-1.5">
               <Lightbulb className="h-4 w-4" />
-              Quick Tips
+              <L id="Tips singkat" en="Quick Tips" />
             </span>
           </button>
 
@@ -136,7 +139,7 @@ export function LessonViewer({
           >
             <span className="flex items-center gap-1.5">
               <BookOpen className="h-4 w-4" />
-              Worked Examples
+              <L id="Contoh soal" en="Worked Examples" />
             </span>
           </button>
 
@@ -150,7 +153,7 @@ export function LessonViewer({
           >
             <span className="flex items-center gap-1.5">
               <CheckCircle2 className="h-4 w-4" />
-              Summary
+              <L id="Ringkasan" en="Summary" />
             </span>
           </button>
         </div>
@@ -158,7 +161,7 @@ export function LessonViewer({
         {/* Tab 1: Explanation */}
         {activeTab === "explanation" && (
           <Card className="border-border/80 bg-card p-6 shadow-sm">
-            <h3 className="text-lg font-bold mb-3">Core Concept</h3>
+            <h3 className="text-lg font-bold mb-3"><L id="Konsep dasar" en="Core Concept" /></h3>
             <p className="text-sm text-foreground leading-relaxed whitespace-pre-line">
               {lesson.sections.explanation}
             </p>
@@ -196,9 +199,9 @@ export function LessonViewer({
               <Card key={idx} className="border-border/80 bg-card p-5 shadow-xs space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold uppercase text-primary tracking-wider">
-                    Example #{idx + 1}
+                    <L id="Contoh #" en="Example #" />{idx + 1}
                   </span>
-                  <Badge variant="accent">Solution: {ex.solution}</Badge>
+                  <Badge variant="accent"><L id="Penyelesaian: " en="Solution: " /> {ex.solution}</Badge>
                 </div>
                 <h4 className="text-base font-bold text-foreground">{ex.problem}</h4>
                 <div className="space-y-2 pt-2 border-t border-border/50">
@@ -219,7 +222,7 @@ export function LessonViewer({
           <Card className="border-emerald-500/30 bg-emerald-500/5 p-6 shadow-sm">
             <h3 className="text-lg font-bold mb-4 flex items-center gap-2 text-success">
               <CheckCircle2 className="h-5 w-5" />
-              Key Takeaways
+              <L id="Poin penting" en="Key Takeaways" />
             </h3>
             <ul className="space-y-2">
               {lesson.sections.summary.map((sum, idx) => (
@@ -240,14 +243,14 @@ export function LessonViewer({
             <Link href={`/learn/multiplication/${prevLessonId}`} className="w-full sm:w-auto">
               <Button variant="outline" className="w-full sm:w-auto gap-2 font-semibold">
                 <ArrowLeft className="h-4 w-4" />
-                Previous Lesson
+                <L id="Materi sebelumnya" en="Previous Lesson" />
               </Button>
             </Link>
           ) : (
             <Link href="/learn" className="w-full sm:w-auto">
               <Button variant="outline" className="w-full sm:w-auto gap-2 font-semibold">
                 <ArrowLeft className="h-4 w-4" />
-                Return to Learn
+                <L id="Kembali ke Belajar" en="Return to Learn" />
               </Button>
             </Link>
           )}
@@ -257,14 +260,14 @@ export function LessonViewer({
           <Link href={`/quiz?module=multiplication&lesson=${lesson.id}`} className="w-full sm:w-auto">
             <Button size="lg" className="w-full sm:w-auto gap-2 font-bold shadow-none bg-accent hover:bg-accent/90 text-accent-foreground">
               <Play className="h-4 w-4 fill-current" />
-              Start Practice Quiz
+              <L id="Mulai kuis latihan" en="Start Practice Quiz" />
             </Button>
           </Link>
 
           {nextLessonId && (
             <Link href={`/learn/multiplication/${nextLessonId}`} className="w-full sm:w-auto">
               <Button variant="secondary" size="lg" className="w-full sm:w-auto gap-2 font-semibold">
-                Next Lesson
+                <L id="Materi berikutnya" en="Next Lesson" />
                 <ArrowRight className="h-4 w-4" />
               </Button>
             </Link>

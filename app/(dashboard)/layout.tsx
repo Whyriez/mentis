@@ -21,7 +21,7 @@ async function LearnerHeader() {
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-screen flex flex-col bg-background text-foreground">
+    <div className="min-h-screen flex flex-col bg-background text-foreground pb-[calc(3.5rem+env(safe-area-inset-bottom))] xl:pb-0">
       <Suspense fallback={<Header pending />}>
         <LearnerHeader />
       </Suspense>

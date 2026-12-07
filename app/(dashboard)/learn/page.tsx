@@ -1,3 +1,4 @@
+import { Localized as L } from "@/components/ui/localized";
 import { Metadata } from "next";
 import { LearnService } from "@/features/learn/services/learn-service";
 import { EmptyState } from "@/components/ui/ui-states";
@@ -16,8 +17,8 @@ export default async function LearnPage() {
   if (!modules || modules.length === 0) {
     return (
       <EmptyState
-        title="No Modules Available"
-        description="Check back soon for new learning modules and lessons."
+        title={<L id="Belum ada modul" en="No Modules Available" />}
+        description={<L id="Cek kembali untuk melihat modul dan materi baru." en="Check back soon for new learning modules and lessons." />}
       />
     );
   }

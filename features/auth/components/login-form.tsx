@@ -1,5 +1,7 @@
 "use client";
 
+import { Localized as L, LearnerTerm } from "@/components/ui/localized";
+
 import React, { useState } from "react";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
@@ -66,24 +68,24 @@ export function LoginForm() {
     <Card className="w-full">
       <CardHeader className="space-y-1">
         <h1 className="mentis-heading">
-          Welcome back
+          <L id="Selamat datang kembali" en="Welcome back" />
         </h1>
         <CardDescription className="text-muted-foreground">
-          Enter your credentials to access your Mentis dashboard
+          <L id="Masuk untuk membuka dasbor Mentis." en="Enter your credentials to access your Mentis dashboard" />
         </CardDescription>
       </CardHeader>
       <CardContent>
         {serverError && (
           <div className="mb-4 flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">
             <AlertCircle className="h-4 w-4 shrink-0" />
-            <span>{serverError}</span>
+            <span><LearnerTerm text={serverError ?? ""} /></span>
           </div>
         )}
 
         {successMsg && (
           <div className="mb-4 flex items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-600 dark:text-emerald-400">
             <CheckCircle2 className="h-4 w-4 shrink-0" />
-            <span>{successMsg}</span>
+            <span><LearnerTerm text={successMsg ?? ""} /></span>
           </div>
         )}
 
@@ -99,18 +101,18 @@ export function LoginForm() {
               className={errors.email ? "border-destructive focus-visible:ring-destructive" : ""}
             />
             {errors.email && (
-              <p className="text-xs text-destructive">{errors.email.message}</p>
+              <p className="text-xs text-destructive"><LearnerTerm text={errors.email.message ?? ""} /></p>
             )}
           </div>
 
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password"><L id="Kata sandi" en="Password" /></Label>
               <Link
                 href="#"
                 className="text-xs text-primary hover:underline font-medium"
               >
-                Forgot password?
+                <L id="Lupa kata sandi?" en="Forgot password?" />
               </Link>
             </div>
             <Input
@@ -122,7 +124,7 @@ export function LoginForm() {
               className={errors.password ? "border-destructive focus-visible:ring-destructive" : ""}
             />
             {errors.password && (
-              <p className="text-xs text-destructive">{errors.password.message}</p>
+              <p className="text-xs text-destructive"><LearnerTerm text={errors.password.message ?? ""} /></p>
             )}
           </div>
 
@@ -134,23 +136,23 @@ export function LoginForm() {
             {isSubmitting ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />
-                Signing in...
+                <L id="Sedang masuk…" en="Signing in..." />
               </>
             ) : (
               <>
                 <LogIn className="h-4 w-4" />
-                Sign In
+                <L id="Masuk" en="Sign In" />
               </>
             )}
           </Button>
 
           <div className="mt-4 text-center text-xs text-muted-foreground">
-            Don&apos;t have an account?{" "}
+            <L id="Belum punya akun?" en="Don't have an account?" />{" "}
             <Link
               href="/register"
               className="font-medium text-primary hover:underline"
             >
-              Sign up
+              <L id="Daftar" en="Sign up" />
             </Link>
           </div>
         </form>

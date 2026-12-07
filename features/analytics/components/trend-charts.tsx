@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
+import { Localized } from "@/components/ui/localized";
 import { Clock, TrendingUp } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { TrendDataPoint } from "../types";
 
 function TrendChart({ title, icon, points, maximum, unit, tone }: {
-  title: string;
+  title: ReactNode;
   icon: ReactNode;
   points: { date: string; value: number }[];
   maximum: number;
@@ -17,7 +18,7 @@ function TrendChart({ title, icon, points, maximum, unit, tone }: {
         <CardTitle className="flex items-center gap-2 text-base">{icon}{title}</CardTitle>
       </CardHeader>
       <CardContent className="pt-4 sm:pt-5">
-        <ol className="flex gap-2 sm:gap-3" aria-label={title}>
+        <ol className="flex gap-2 sm:gap-3">
           {points.map(({ date, value }, index) => (
             <li key={index} className="flex min-w-0 flex-1 flex-col items-center gap-2 text-xs">
               <span className="font-semibold tabular-nums">{value}{unit}</span>
@@ -38,7 +39,7 @@ export function TrendCharts({ trends }: { trends: TrendDataPoint[] }) {
   return (
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
       <TrendChart
-        title="Practice accuracy"
+        title={<Localized id="Akurasi latihan" en="Practice accuracy" />}
         icon={<TrendingUp className="size-4 text-primary" aria-hidden="true" />}
         points={trends.map(({ date, accuracy }) => ({ date, value: accuracy }))}
         maximum={100}
@@ -46,7 +47,7 @@ export function TrendCharts({ trends }: { trends: TrendDataPoint[] }) {
         tone="bg-primary"
       />
       <TrendChart
-        title="Estimated response time"
+        title={<Localized id="Perkiraan waktu menjawab" en="Estimated response time" />}
         icon={<Clock className="size-4 text-info" aria-hidden="true" />}
         points={trends.map(({ date, avgTimeSec }) => ({ date, value: avgTimeSec }))}
         maximum={Math.max(8, ...trends.map(({ avgTimeSec }) => avgTimeSec))}

@@ -1,5 +1,8 @@
 "use client";
 
+
+import { LearnerTerm, Localized as L } from "@/components/ui/localized";
+
 import React, { useState } from "react";
 import { Sliders, Sparkles, Target, Clock, BookOpen, Check } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -44,7 +47,7 @@ export function InitialAssessmentModal({ initialPreferences, onSaved }: ModalPro
         className="gap-2 font-semibold text-xs"
       >
         <Sliders className="h-3.5 w-3.5 text-primary" />
-        Configure Prep Goals
+        <L id="Atur target persiapan" en="Configure Prep Goals" />
       </Button>
     );
   }
@@ -56,15 +59,15 @@ export function InitialAssessmentModal({ initialPreferences, onSaved }: ModalPro
           <div className="flex justify-between items-center">
             <Badge variant="accent" className="gap-1">
               <Sparkles className="h-3 w-3" />
-              Adaptive Roadmap Assessment
+              <L id="Penilaian rencana belajar" en="Adaptive Roadmap Assessment" />
             </Badge>
             <Button variant="ghost" size="xs" onClick={() => setIsOpen(false)}>
               ✕
             </Button>
           </div>
-          <CardTitle className="text-2xl font-bold pt-2">Customize Your Study Target</CardTitle>
+          <CardTitle className="text-2xl font-bold pt-2"><L id="Sesuaikan target belajarmu" en="Customize Your Study Target" /></CardTitle>
           <CardDescription className="text-xs">
-            Specify your psychometric exam goal, target timeframe, and daily study capacity to generate your personalized learning plan.
+            <L id="Tentukan tujuan psikotes, durasi persiapan, dan waktu belajar harian untuk menyusun rencana belajar." en="Specify your psychometric exam goal, target timeframe, and daily study capacity to generate your personalized learning plan." />
           </CardDescription>
         </CardHeader>
 
@@ -73,7 +76,7 @@ export function InitialAssessmentModal({ initialPreferences, onSaved }: ModalPro
           <div className="space-y-2">
             <label className="text-xs font-bold text-foreground flex items-center gap-1.5">
               <Target className="h-3.5 w-3.5 text-primary" />
-              Target Preparation Timeframe
+              <L id="Durasi persiapan" en="Target Preparation Timeframe" />
             </label>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {(["1 Month", "3 Months", "6 Months", "12 Months"] as TargetTimeline[]).map((t) => (
@@ -85,7 +88,7 @@ export function InitialAssessmentModal({ initialPreferences, onSaved }: ModalPro
                   size="xs"
                   className="font-semibold"
                 >
-                  {t}
+                  <LearnerTerm text={t} />
                 </Button>
               ))}
             </div>
@@ -95,7 +98,7 @@ export function InitialAssessmentModal({ initialPreferences, onSaved }: ModalPro
           <div className="space-y-2">
             <label className="text-xs font-bold text-foreground flex items-center gap-1.5">
               <BookOpen className="h-3.5 w-3.5 text-primary" />
-              Primary Purpose
+              <L id="Tujuan utama" en="Primary Purpose" />
             </label>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {(["Job Interview", "Internship", "CPNS", "Scholarship", "General Learning"] as PrepPurpose[]).map((p) => (
@@ -107,7 +110,7 @@ export function InitialAssessmentModal({ initialPreferences, onSaved }: ModalPro
                   size="xs"
                   className="font-semibold text-[11px]"
                 >
-                  {p}
+                  <LearnerTerm text={p} />
                 </Button>
               ))}
             </div>
@@ -117,7 +120,7 @@ export function InitialAssessmentModal({ initialPreferences, onSaved }: ModalPro
           <div className="space-y-2">
             <label className="text-xs font-bold text-foreground flex items-center gap-1.5">
               <Clock className="h-3.5 w-3.5 text-primary" />
-              Daily Study Commitment
+              <L id="Waktu belajar harian" en="Daily Study Commitment" />
             </label>
             <div className="grid grid-cols-4 gap-2">
               {([15, 30, 45, 60] as DailyStudyMinutes[]).map((m) => (
@@ -138,11 +141,11 @@ export function InitialAssessmentModal({ initialPreferences, onSaved }: ModalPro
           {/* Save trigger */}
           <div className="pt-4 border-t border-border flex items-center justify-end gap-3">
             <Button variant="outline" size="sm" onClick={() => setIsOpen(false)}>
-              Cancel
+              <L id="Batal" en="Cancel" />
             </Button>
             <Button onClick={handleSave} disabled={isLoading} size="sm" className="gap-2 font-bold shadow-none">
               <Check className="h-4 w-4" />
-              {isLoading ? "Generating..." : "Generate Roadmap"}
+              <L id={isLoading ? "Sedang menyusun…" : "Buat peta belajar"} en={isLoading ? "Generating…" : "Generate roadmap"} />
             </Button>
           </div>
         </CardContent>

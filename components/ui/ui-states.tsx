@@ -24,8 +24,8 @@ export function EmptyState({
   onAction,
   actionLabel = "Return",
 }: {
-  title?: string;
-  description?: string;
+  title?: React.ReactNode;
+  description?: React.ReactNode;
   onAction?: () => void;
   actionLabel?: string;
 }) {
@@ -50,8 +50,8 @@ export function ErrorState({
   description = "We encountered an issue fetching your learning data. Please try again.",
   onRetry,
 }: {
-  title?: string;
-  description?: string;
+  title?: React.ReactNode;
+  description?: React.ReactNode;
   onRetry?: () => void;
 }) {
   return (

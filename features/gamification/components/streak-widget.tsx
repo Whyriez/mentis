@@ -1,5 +1,7 @@
 "use client";
 
+import { Localized as L } from "@/components/ui/localized";
+
 import React from "react";
 import { Flame, ShieldCheck } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -18,7 +20,7 @@ export function StreakWidget({ streak }: { streak: DailyStreakData }) {
               isActive ? "fill-amber-500 animate-pulse" : "opacity-60"
             }`}
           />
-          {streak.currentStreak} Day Learning Streak
+          {streak.currentStreak} <L id=" hari beruntun" en=" Day Learning Streak" />
         </CardTitle>
         <Badge
           variant="outline"
@@ -29,7 +31,7 @@ export function StreakWidget({ streak }: { streak: DailyStreakData }) {
           }`}
         >
           <ShieldCheck className="h-3 w-3" />
-          {isActive ? "Active Today" : "Inactive Today"}
+          <L id={isActive ? "Aktif hari ini" : "Belum aktif hari ini"} en={isActive ? "Active today" : "Inactive today"} />
         </Badge>
       </CardHeader>
 
@@ -37,11 +39,11 @@ export function StreakWidget({ streak }: { streak: DailyStreakData }) {
         <p className="text-xs text-muted-foreground">
           {streak.currentStreak > 0 ? (
             <>
-              Longest streak: <strong className="text-foreground">{streak.longestStreak} days</strong>. Keep practicing daily to protect your streak!
+              <L id="Runtutan terpanjang: " en="Longest streak: " /> <strong className="text-foreground">{streak.longestStreak} <L id=" hari" en=" days" /></strong><L id=". Terus berlatih setiap hari untuk menjaga runtutanmu." en=". Keep practicing daily to protect your streak!" />
             </>
           ) : (
             <>
-              No streak yet. Complete any drill today to start your daily streak!
+              <L id="Belum ada runtutan. Selesaikan satu latihan hari ini untuk memulainya." en="No streak yet. Complete any drill today to start your daily streak!" />
             </>
           )}
         </p>
@@ -56,8 +58,8 @@ export function StreakWidget({ streak }: { streak: DailyStreakData }) {
                   : "border-border/60 bg-muted/20 text-muted-foreground opacity-60"
               }`}
             >
-              <div className="text-[10px] uppercase">{m.days} Days</div>
-              <div className="text-[11px] truncate">{m.reached ? "Unlocked" : "Locked"}</div>
+              <div className="text-[10px] uppercase">{m.days} <L id=" Hari" en=" Days" /></div>
+              <div className="text-[11px] truncate"><L id={m.reached ? "Terbuka" : "Terkunci"} en={m.reached ? "Unlocked" : "Locked"} /></div>
             </div>
           ))}
         </div>

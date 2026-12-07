@@ -20,11 +20,11 @@ export const metadata: Metadata = {
   keywords: ["mental math", "psychometric test", "brain training", "speed calculation", "numerical reasoning"],
   icons: {
     icon: [
-      { url: "/icon.svg", type: "image/svg+xml" },
-      { url: "/favicon.ico", sizes: "any" },
+      { url: "/favicon.svg?v=2", type: "image/svg+xml" },
+      { url: "/favicon.ico?v=2", sizes: "any" },
     ],
-    shortcut: "/icon.svg",
-    apple: "/apple-touch-icon.png",
+    shortcut: "/favicon.svg?v=2",
+    apple: "/apple-touch-icon.png?v=2",
   },
 };
 
@@ -34,7 +34,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" suppressHydrationWarning className={inter.variable}>
+    <html lang="id" suppressHydrationWarning className={inter.variable}>
       <body className="min-h-screen bg-background font-sans antialiased text-foreground">
         <ThemeProvider
           attribute="class"

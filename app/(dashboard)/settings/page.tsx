@@ -1,3 +1,5 @@
+
+import { Localized as L } from "@/components/ui/localized";
 import { Metadata } from "next";
 import { Settings } from "lucide-react";
 import { createClient, getCurrentUser } from "@/lib/supabase/server";
@@ -38,11 +40,11 @@ export default async function SettingsPage() {
       <div className="mentis-page-header space-y-2">
         <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary">
           <Settings className="h-4 w-4" />
-          <span>Account & Preferences</span>
+          <span><L id="Akun dan preferensi" en="Account & Preferences" /></span>
         </div>
-        <h1 className="mentis-heading">Settings</h1>
+        <h1 className="mentis-heading"><L id="Pengaturan" en="Settings" /></h1>
         <p className="text-muted-foreground text-sm">
-          Customize your profile, daily training minutes, and target exam timeline.
+          <L id="Atur profil, durasi latihan harian, dan target waktu persiapan ujian." en="Customize your profile, daily training minutes, and target exam timeline." />
         </p>
       </div>
 

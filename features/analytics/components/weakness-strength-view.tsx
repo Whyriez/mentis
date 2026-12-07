@@ -1,5 +1,7 @@
 "use client";
 
+import { Localized as L } from "@/components/ui/localized";
+
 import React from "react";
 import Link from "next/link";
 import { AlertTriangle, CheckCircle2, ArrowRight } from "lucide-react";
@@ -21,7 +23,7 @@ export function WeaknessStrengthView({ strengths, weaknesses }: Props) {
         <CardHeader className="pb-3">
           <CardTitle className="text-base font-bold flex items-center gap-2 text-success">
             <CheckCircle2 className="h-5 w-5" />
-            Top Strengths
+            <L id="Topik terkuat" en="Top Strengths" />
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
@@ -42,7 +44,7 @@ export function WeaknessStrengthView({ strengths, weaknesses }: Props) {
         <CardHeader className="pb-3">
           <CardTitle className="text-base font-bold flex items-center gap-2 text-warning">
             <AlertTriangle className="h-5 w-5" />
-            Areas for Improvement (Weaknesses)
+            <L id="Topik yang perlu ditingkatkan" en="Areas for Improvement (Weaknesses)" />
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
@@ -56,7 +58,7 @@ export function WeaknessStrengthView({ strengths, weaknesses }: Props) {
               <div className="pt-1 flex justify-end">
                 <Link href="/learn/multiplication/lesson-3">
                   <Button size="xs" variant="outline" className="gap-1 text-[11px] font-semibold">
-                    Review Lesson
+                    <L id="Tinjau materi" en="Review Lesson" />
                     <ArrowRight className="h-3 w-3" />
                   </Button>
                 </Link>

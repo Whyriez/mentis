@@ -14,10 +14,10 @@ interface UserNavProps {
 }
 
 export function UserNav({ userEmail, userName, avatarUrl }: UserNavProps) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
 
-  const displayName = userName || "User";
+  const displayName = userName || (language === "id" ? "Akun" : "Account");
   const displayEmail = userEmail || "";
 
   const initials = displayName

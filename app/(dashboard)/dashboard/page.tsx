@@ -1,3 +1,4 @@
+import { LearnerTerm, Localized as L } from "@/components/ui/localized";
 import { Metadata } from "next";
 import { Brain, AlertTriangle, CheckCircle2, Activity } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -83,16 +84,16 @@ export default async function DashboardPage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 sm:p-7 mentis-panel">
         <div className="min-w-0 space-y-2">
           <h1 className="mentis-heading">
-            Welcome back, {userName}
+            <L id="Selamat datang kembali, " en="Welcome back, " /> <LearnerTerm text={userName} />
           </h1>
           <p className="text-sm text-muted-foreground">
-            Targeting {roadmapSummary.preferences.purpose} ({roadmapSummary.preferences.timeline} Goal).
+            <L id="Target " en="Targeting " /><LearnerTerm text={roadmapSummary.preferences.purpose} /> (<LearnerTerm text={roadmapSummary.preferences.timeline} />).
           </p>
         </div>
 
         <div className="flex items-center gap-2.5 flex-wrap">
           <Link href="/quiz" className={buttonVariants()}>
-            <Brain aria-hidden="true" /> Start Mental Drill
+            <Brain aria-hidden="true" /> <L id=" Mulai latihan hitung" en=" Start Mental Drill" />
           </Link>
           <Link href="/kraepelin" className={buttonVariants({ variant: "outline" })}>
             <Activity aria-hidden="true" /> Tes Koran (Kraepelin)
@@ -124,14 +125,14 @@ export default async function DashboardPage() {
                 <div className="space-y-0.5">
                   <span className="text-[10px] uppercase font-bold text-warning flex items-center gap-1">
                     <AlertTriangle className="h-3.5 w-3.5" />
-                    Weakest Topic Detected
+                    <L id="Topik yang perlu dilatih" en="Weakest Topic Detected" />
                   </span>
                   <h4 className="text-sm font-bold text-foreground">{weakest.topic}</h4>
-                  <p className="text-xs text-muted-foreground">Accuracy: {weakest.accuracy}% ({weakest.avgTimeSec}s)</p>
+                  <p className="text-xs text-muted-foreground"><L id="Akurasi: " en="Accuracy: " /> {weakest.accuracy}% ({weakest.avgTimeSec}s)</p>
                 </div>
                 <Link href="/quiz">
                   <Button size="xs" variant="outline" className="font-semibold text-xs">
-                    Practice Now
+                    <L id="Latihan sekarang" en="Practice Now" />
                   </Button>
                 </Link>
               </CardContent>
@@ -144,14 +145,14 @@ export default async function DashboardPage() {
                 <div className="space-y-0.5">
                   <span className="text-[10px] uppercase font-bold text-success flex items-center gap-1">
                     <CheckCircle2 className="h-3.5 w-3.5" />
-                    Strongest Skill
+                    <L id="Keahlian terkuat" en="Strongest Skill" />
                   </span>
                   <h4 className="text-sm font-bold text-foreground">{strongest.topic}</h4>
-                  <p className="text-xs text-muted-foreground">Accuracy: {strongest.accuracy}% ({strongest.avgTimeSec}s)</p>
+                  <p className="text-xs text-muted-foreground"><L id="Akurasi: " en="Accuracy: " /> {strongest.accuracy}% ({strongest.avgTimeSec}s)</p>
                 </div>
                 <Link href="/quiz">
                   <Button size="xs" variant="secondary" className="font-semibold text-xs">
-                    Blitz Drill
+                    <L id="Latihan cepat" en="Blitz Drill" />
                   </Button>
                 </Link>
               </CardContent>
@@ -164,7 +165,7 @@ export default async function DashboardPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <ContinueLearningCard currentModule={continueModuleData} />
         <TodaysGoalCard goalData={goalData} />
-        {gamification.streak ? <CurrentStreakCard streakData={gamification.streak} /> : <p role="status" className="text-sm text-muted-foreground">Could not load your streak.</p>}
+        {gamification.streak ? <CurrentStreakCard streakData={gamification.streak} /> : <p role="status" className="text-sm text-muted-foreground"><L id="Runtutan latihan belum bisa dimuat." en="Could not load your streak." /></p>}
         <LatestQuizCard quizData={latestQuizData} />
         <OverallProgressCard accuracy={analytics.overallAccuracy} totalQuestions={analytics.totalQuestionsAnswered} />
       </div>

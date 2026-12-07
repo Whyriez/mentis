@@ -1,6 +1,7 @@
 "use client";
 
 import React, { Suspense } from "react";
+import { RouteLoading } from "@/components/ui/route-loading";
 import { useSearchParams } from "next/navigation";
 import { ArithmeticQuizView } from "@/features/arithmetic/components/arithmetic-quiz-view";
 import { ArithmeticOperation, ArithmeticTier } from "@/features/arithmetic/services/arithmetic-generator";
@@ -44,7 +45,7 @@ function QuizPageContent() {
 
 export default function QuizPage() {
   return (
-    <Suspense fallback={<div className="p-8 text-center text-xs text-muted-foreground">Loading Quiz Engine...</div>}>
+    <Suspense fallback={<RouteLoading />}>
       <QuizPageContent />
     </Suspense>
   );

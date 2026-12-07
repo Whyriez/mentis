@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { LoadingState } from "@/components/ui/ui-states";
+import { RouteLoading } from "@/components/ui/route-loading";
 import {
   Calculator,
   Zap,
@@ -24,8 +24,7 @@ import { useLanguage } from "@/components/providers/language-provider";
 import { LanguageToggle } from "@/components/layout/language-toggle";
 
 function LearningLoading() {
-  const { t } = useLanguage();
-  return <div role="status"><LoadingState message={t.common.loading} /></div>;
+  return <RouteLoading compact />;
 }
 
 const ArithmeticMasteryDashboard = dynamic(() => import("./arithmetic-mastery-dashboard").then((module) => module.ArithmeticMasteryDashboard), { loading: LearningLoading });

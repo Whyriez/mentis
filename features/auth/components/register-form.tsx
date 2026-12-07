@@ -1,5 +1,7 @@
 "use client";
 
+import { Localized as L, LearnerTerm } from "@/components/ui/localized";
+
 import React, { useState } from "react";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
@@ -69,39 +71,39 @@ export function RegisterForm() {
     <Card className="w-full">
       <CardHeader className="space-y-1">
         <h1 className="mentis-heading">
-          Create an account
+          <L id="Buat akun" en="Create an account" />
         </h1>
         <CardDescription className="text-muted-foreground">
-          Start training your mental math and psychometric skills
+          <L id="Mulai latihan hitung mental dan psikotes." en="Start training your mental math and psychometric skills" />
         </CardDescription>
       </CardHeader>
       <CardContent>
         {serverError && (
           <div className="mb-4 flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">
             <AlertCircle className="h-4 w-4 shrink-0" />
-            <span>{serverError}</span>
+            <span><LearnerTerm text={serverError ?? ""} /></span>
           </div>
         )}
 
         {successMsg && (
           <div className="mb-4 flex items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-600 dark:text-emerald-400">
             <CheckCircle2 className="h-4 w-4 shrink-0" />
-            <span>{successMsg}</span>
+            <span><LearnerTerm text={successMsg ?? ""} /></span>
           </div>
         )}
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="fullName">Full Name</Label>
+            <Label htmlFor="fullName"><L id="Nama lengkap" en="Full Name" /></Label>
             <Input
               id="fullName"
-              placeholder="John Doe"
+              autoComplete="name"
               disabled={isSubmitting}
               {...register("fullName")}
               className={errors.fullName ? "border-destructive focus-visible:ring-destructive" : ""}
             />
             {errors.fullName && (
-              <p className="text-xs text-destructive">{errors.fullName.message}</p>
+              <p className="text-xs text-destructive"><LearnerTerm text={errors.fullName.message ?? ""} /></p>
             )}
           </div>
 
@@ -116,12 +118,12 @@ export function RegisterForm() {
               className={errors.email ? "border-destructive focus-visible:ring-destructive" : ""}
             />
             {errors.email && (
-              <p className="text-xs text-destructive">{errors.email.message}</p>
+              <p className="text-xs text-destructive"><LearnerTerm text={errors.email.message ?? ""} /></p>
             )}
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="password">Password</Label>
+            <Label htmlFor="password"><L id="Kata sandi" en="Password" /></Label>
             <Input
               id="password"
               type="password"
@@ -131,12 +133,12 @@ export function RegisterForm() {
               className={errors.password ? "border-destructive focus-visible:ring-destructive" : ""}
             />
             {errors.password && (
-              <p className="text-xs text-destructive">{errors.password.message}</p>
+              <p className="text-xs text-destructive"><LearnerTerm text={errors.password.message ?? ""} /></p>
             )}
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="confirmPassword">Confirm Password</Label>
+            <Label htmlFor="confirmPassword"><L id="Konfirmasi kata sandi" en="Confirm Password" /></Label>
             <Input
               id="confirmPassword"
               type="password"
@@ -148,7 +150,7 @@ export function RegisterForm() {
               }
             />
             {errors.confirmPassword && (
-              <p className="text-xs text-destructive">{errors.confirmPassword.message}</p>
+              <p className="text-xs text-destructive"><LearnerTerm text={errors.confirmPassword.message ?? ""} /></p>
             )}
           </div>
 
@@ -160,23 +162,23 @@ export function RegisterForm() {
             {isSubmitting ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />
-                Creating account...
+                <L id="Membuat akun…" en="Creating account..." />
               </>
             ) : (
               <>
                 <UserPlus className="h-4 w-4" />
-                Create Account
+                <L id="Buat akun" en="Create Account" />
               </>
             )}
           </Button>
 
           <div className="mt-4 text-center text-xs text-muted-foreground">
-            Already have an account?{" "}
+            <L id="Sudah punya akun?" en="Already have an account?" />{" "}
             <Link
               href="/login"
               className="font-medium text-primary hover:underline"
             >
-              Sign in
+              <L id="Masuk" en="Sign in" />
             </Link>
           </div>
         </form>

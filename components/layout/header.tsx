@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRef } from "react";
 import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
@@ -11,6 +12,8 @@ import {
   Map,
   Flame,
   Activity,
+  Ellipsis,
+  Settings,
 } from "lucide-react";
 import { MentisLogo } from "@/components/ui/mentis-logo";
 import { cn } from "@/lib/utils";
@@ -35,7 +38,9 @@ export function Header({
   pending = false,
 }: HeaderProps) {
   const pathname = usePathname();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const moreMenu = useRef<HTMLDetailsElement>(null);
+  const id = language === "id";
 
   const navItems = [
     { label: t.nav.dashboard, href: "/dashboard", icon: LayoutDashboard },
@@ -46,6 +51,10 @@ export function Header({
     { label: t.nav.analytics, href: "/analytics", icon: BarChart3 },
     { label: t.nav.roadmap, href: "/roadmap", icon: Map },
   ];
+
+  const isCurrent = (href: string) => pathname === href || pathname.startsWith(href + "/");
+  const primaryItems = [navItems[0], navItems[1], navItems[2], navItems[5]];
+  const moreItems = [navItems[3], navItems[4], navItems[6], { label: t.nav.accountSettings, href: "/settings", icon: Settings }];
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-border bg-card">
@@ -105,28 +114,55 @@ export function Header({
         </div>
       </div>
 
-      {/* Mobile Navigation bar at bottom of header */}
-      <div className="xl:hidden flex items-center justify-between overflow-x-auto no-scrollbar border-t border-border/60 bg-card px-2 py-1.5">
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          const isActive =
-            pathname === item.href || pathname.startsWith(`${item.href}/`);
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={isActive ? "page" : undefined}
-              className={cn(
-                "flex flex-col items-center justify-center gap-0.5 px-2 py-1 text-[10px] font-medium rounded-md transition-colors shrink-0 touch-tap",
-                isActive ? "text-primary font-bold bg-accent" : "text-muted-foreground hover:text-foreground"
-              )}
-            >
-              <Icon className="h-4 w-4" />
-              <span className="truncate max-w-[64px]">{item.label}</span>
-            </Link>
-          );
-        })}
-      </div>
+      <nav aria-label={id ? "Menu utama" : "Main navigation"} className="fixed inset-x-0 bottom-0 grid grid-cols-5 border-t border-border bg-card px-2 pt-1 pb-[max(.25rem,env(safe-area-inset-bottom))] xl:hidden">
+        {primaryItems.map(({ href, label, icon: Icon }) => (
+          <Link
+            key={href}
+            href={href}
+            onClick={() => { if (moreMenu.current) moreMenu.current.open = false; }}
+            aria-current={isCurrent(href) ? "page" : undefined}
+            className={cn(
+              "flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-0.5 text-[11px] leading-tight",
+              isCurrent(href) ? "bg-accent font-semibold text-accent-foreground" : "text-muted-foreground",
+            )}
+          >
+            <Icon className="size-4" aria-hidden="true" />
+            <span>{href === "/arithmetic" && !id ? "Math" : label}</span>
+          </Link>
+        ))}
+        <details
+          ref={moreMenu}
+          className="group min-w-0"
+          onKeyDown={(event) => {
+            if (event.key === "Escape" && moreMenu.current?.open) {
+              moreMenu.current.open = false;
+              moreMenu.current.querySelector("summary")?.focus();
+            }
+          }}
+        >
+          <summary className={cn(
+            "relative z-20 flex min-h-12 cursor-pointer list-none flex-col items-center justify-center gap-1 rounded-lg text-[11px] leading-tight [&::-webkit-details-marker]:hidden",
+            moreItems.some(({ href }) => isCurrent(href)) ? "bg-accent font-semibold text-accent-foreground" : "text-muted-foreground",
+          )}>
+            <Ellipsis className="size-4" aria-hidden="true" />
+            {id ? "Lainnya" : "More"}
+          </summary>
+          <button type="button" aria-label={id ? "Tutup menu" : "Close menu"} className="fixed inset-x-0 top-0 bottom-14 z-10 bg-board/30" onClick={() => { if (moreMenu.current) moreMenu.current.open = false; }} />
+          <div className="absolute inset-x-2 bottom-full z-20 mb-2 grid grid-cols-2 gap-1 rounded-xl border bg-card p-2 shadow-lg">
+            {moreItems.map(({ href, label, icon: Icon }) => (
+              <Link
+                key={href}
+                href={href}
+                onClick={() => { if (moreMenu.current) moreMenu.current.open = false; }}
+                aria-current={isCurrent(href) ? "page" : undefined}
+                className={cn("flex min-h-11 items-center gap-2 rounded-lg px-2 text-xs font-medium hover:bg-muted", isCurrent(href) && "bg-accent text-accent-foreground")}
+              >
+                <Icon className="size-4 shrink-0" aria-hidden="true" /> {label}
+              </Link>
+            ))}
+          </div>
+        </details>
+      </nav>
     </header>
   );
 }

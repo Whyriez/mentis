@@ -1,5 +1,7 @@
 "use client";
 
+import { Localized as L } from "@/components/ui/localized";
+
 import React from "react";
 import Link from "next/link";
 import { RotateCcw, ArrowRight } from "lucide-react";
@@ -14,19 +16,19 @@ export function ReviewQueueWidget({ queue }: { queue: ReviewQueueItem[] }) {
       <CardHeader className="pb-2 flex flex-row items-center justify-between">
         <CardTitle className="text-base font-bold flex items-center gap-2">
           <RotateCcw className="h-4 w-4 text-warning" />
-          Spaced Repetition Review Queue
+          <L id="Antrean pengulangan materi" en="Spaced Repetition Review Queue" />
         </CardTitle>
         <Badge variant="outline" className="text-[10px]">
-          {queue.length} Pending
+          {queue.length} <L id=" menunggu" en=" Pending" />
         </Badge>
       </CardHeader>
 
       <CardContent className="space-y-3">
         {queue.length === 0 ? (
           <div className="p-4 text-center border border-dashed border-border/60 rounded-lg space-y-1">
-            <p className="text-xs font-semibold text-foreground">No Items Due For Review 🎉</p>
+            <p className="text-xs font-semibold text-foreground"><L id="Belum ada materi yang perlu diulang" en="No Items Due For Review 🎉" /></p>
             <p className="text-[11px] text-muted-foreground">
-              You are all caught up! Practice drills to populate your spaced repetition queue.
+              <L id="Kerjakan latihan untuk mengisi antrean pengulanganmu." en="You are all caught up! Practice drills to populate your spaced repetition queue." />
             </p>
           </div>
         ) : (
@@ -47,7 +49,7 @@ export function ReviewQueueWidget({ queue }: { queue: ReviewQueueItem[] }) {
 
               <Link href="/quiz">
                 <Button size="xs" variant="outline" className="gap-1 font-semibold shrink-0">
-                  Review
+                  <L id="Tinjau" en="Review" />
                   <ArrowRight className="h-3 w-3" />
                 </Button>
               </Link>

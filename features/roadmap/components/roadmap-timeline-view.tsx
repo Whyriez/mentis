@@ -1,5 +1,8 @@
 "use client";
 
+
+import { LearnerTerm, Localized as L } from "@/components/ui/localized";
+
 import React from "react";
 import Link from "next/link";
 import { CheckCircle2, Lock, ArrowRight, PlayCircle } from "lucide-react";
@@ -11,7 +14,7 @@ import { RoadmapPhase } from "../types";
 export function RoadmapTimelineView({ phases }: { phases: RoadmapPhase[] }) {
   return (
     <div className="space-y-6">
-      <h3 className="text-xl font-extrabold tracking-tight">Adaptive Study Path</h3>
+      <h3 className="text-xl font-extrabold tracking-tight"><L id="Jalur belajar" en="Adaptive Study Path" /></h3>
 
       <div className="space-y-6">
         {phases.map((phase) => (
@@ -19,14 +22,14 @@ export function RoadmapTimelineView({ phases }: { phases: RoadmapPhase[] }) {
             <CardHeader className="bg-muted/30 pb-3 border-b border-border/50">
               <div className="flex justify-between items-center">
                 <Badge variant="outline" className="font-bold text-xs">
-                  Target: {phase.targetCompletionDate}
+                  <L id="Target: " en="Target: " /> {phase.targetCompletionDate}
                 </Badge>
-                <span className="text-xs font-bold text-primary">{phase.steps.length} Steps</span>
+                <span className="text-xs font-bold text-primary">{phase.steps.length} <L id=" Langkah" en=" Steps" /></span>
               </div>
               <CardTitle className="text-lg font-bold text-foreground pt-1">
-                {phase.title}
+                <LearnerTerm text={phase.title} />
               </CardTitle>
-              <p className="text-xs text-muted-foreground">{phase.description}</p>
+              <p className="text-xs text-muted-foreground"><LearnerTerm text={phase.description} /></p>
             </CardHeader>
 
             <CardContent className="p-4 space-y-3">
@@ -55,7 +58,7 @@ export function RoadmapTimelineView({ phases }: { phases: RoadmapPhase[] }) {
 
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
-                          <span className="text-xs font-bold text-foreground">{step.title}</span>
+                          <span className="text-xs font-bold text-foreground"><LearnerTerm text={step.title} /></span>
                           <Badge
                             variant={
                               isCompleted
@@ -66,10 +69,10 @@ export function RoadmapTimelineView({ phases }: { phases: RoadmapPhase[] }) {
                             }
                             className="text-[10px]"
                           >
-                            {step.estimatedDays} Days
+                            {step.estimatedDays} <L id=" Hari" en=" Days" />
                           </Badge>
                         </div>
-                        <p className="text-xs text-muted-foreground">{step.description}</p>
+                        <p className="text-xs text-muted-foreground"><LearnerTerm text={step.description} /></p>
                       </div>
                     </div>
 
@@ -83,7 +86,7 @@ export function RoadmapTimelineView({ phases }: { phases: RoadmapPhase[] }) {
                       {!isLocked && (
                         <Link href={`/learn/${step.moduleSlug}/lesson-${step.orderIndex}`}>
                           <Button size="xs" variant={isInProgress ? "default" : "outline"} className="gap-1 font-semibold text-xs">
-                            {isInProgress ? "Continue Lesson" : "Review"}
+                            <L id={isInProgress ? "Lanjutkan materi" : "Tinjau"} en={isInProgress ? "Continue lesson" : "Review"} />
                             <ArrowRight className="h-3 w-3" />
                           </Button>
                         </Link>

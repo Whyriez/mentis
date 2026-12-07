@@ -1,3 +1,5 @@
+
+import { Localized as L } from "@/components/ui/localized";
 import React from "react";
 import { Target, CheckCircle2, Trophy } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -31,14 +33,14 @@ export function TodaysGoalCard({ goalData }: TodaysGoalCardProps) {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 text-success font-semibold text-xs tracking-wider uppercase">
             <Target className="h-4 w-4" />
-            <span>Today&apos;s Daily Goal</span>
+            <span><L id="Target harian" en="Today's Daily Goal" /></span>
           </div>
           <Badge variant={isGoalAchieved ? "accent" : "outline"} className="text-[11px] font-bold">
-            {percentage}% Reached
+            {percentage}<L id="% tercapai" en="% Reached" />
           </Badge>
         </div>
         <CardTitle className="text-xl font-bold mt-1">
-          {completedMinutes} of {targetMinutes} mins trained
+          {completedMinutes} of {targetMinutes} <L id=" menit latihan" en=" mins trained" />
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -51,7 +53,7 @@ export function TodaysGoalCard({ goalData }: TodaysGoalCardProps) {
                 : `${minsLeft} mins left to hit daily target`}
             </span>
             <span className="font-medium">
-              {drillsCompleted}/{targetDrills} Drills
+              {drillsCompleted}/{targetDrills} <L id=" Latihan" en=" Drills" />
             </span>
           </div>
         </div>

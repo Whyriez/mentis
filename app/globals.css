@@ -119,6 +119,32 @@
     color: var(--board-foreground);
     border-radius: 0.75rem;
   }
+
+  .mentis-loading-track {
+    width: 6rem;
+    height: 0.2rem;
+    overflow: hidden;
+    border-radius: 99px;
+    background: var(--accent);
+  }
+
+  .mentis-loading-track > span {
+    display: block;
+    width: 38%;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--primary);
+    animation: mentis-loading 1.2s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes mentis-loading {
+  from { transform: translateX(0); }
+  to { transform: translateX(163%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mentis-loading-track > span { animation: none; transform: translateX(81%); }
 }
 
 @layer base {

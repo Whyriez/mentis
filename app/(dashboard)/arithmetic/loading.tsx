@@ -1,5 +1,5 @@
-import { LoadingState } from "@/components/ui/ui-states";
+import { RouteLoading } from "@/components/ui/route-loading";
 
-export default function ArithmeticLoading() {
-  return <div role="status"><LoadingState message="Mentis" /></div>;
+export default function Loading() {
+  return <RouteLoading />;
 }

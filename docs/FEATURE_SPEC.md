@@ -83,3 +83,6 @@ Wrong answers are scheduled for spaced repetition.
 
 Mentis uses the arithmetic workspace palette across the learner area, account forms, landing page, and administration tools. Cream and forest-green surfaces, a dark calculation board, serif page titles, and subtle dividers carry across light and dark themes. Controls, forms, tables, and feedback colors use the shared theme tokens.
 
+- Learner interface labels, account forms, loading indicators, and built-in progress labels follow the selected language. Lesson and question content supplied by an author keeps its original language.
+
+The mobile learner navigation provides direct access to the dashboard, learning catalog, arithmetic, and analytics. Kraepelin, quiz, roadmap, and account settings are available from the More menu. The shared loading indicator respects the device's reduced-motion preference.

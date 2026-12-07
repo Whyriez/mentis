@@ -1,3 +1,5 @@
+
+import { Localized as L } from "@/components/ui/localized";
 import React from "react";
 import { Flame, Zap } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -47,16 +49,16 @@ export function CurrentStreakCard({ streakData }: CurrentStreakCardProps) {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 text-warning font-semibold text-xs tracking-wider uppercase">
             <Flame className="h-4 w-4 fill-amber-500" />
-            <span>Current Streak</span>
+            <span><L id="Runtutan saat ini" en="Current Streak" /></span>
           </div>
           <Badge variant="amber" className="text-[11px] font-semibold">
-            Best: {bestStreak} Days
+            <L id="Rekor: " en="Best: " /> {bestStreak} <L id=" Hari" en=" Days" />
           </Badge>
         </div>
         <CardTitle className="text-3xl font-extrabold flex items-baseline gap-2 mt-1">
-          <span>{currentStreak} Days</span>
+          <span>{currentStreak} <L id=" Hari" en=" Days" /></span>
           <span className="text-xs font-normal text-muted-foreground">
-            {currentStreak > 0 ? "Active Streak" : "No Active Streak"}
+            <L id={currentStreak > 0 ? "Sedang beruntun" : "Belum ada runtutan"} en={currentStreak > 0 ? "Active streak" : "No active streak"} />
           </span>
         </CardTitle>
       </CardHeader>
@@ -81,11 +83,11 @@ export function CurrentStreakCard({ streakData }: CurrentStreakCardProps) {
         <p className="text-xs text-muted-foreground text-center">
           {currentStreak > 0 ? (
             <>
-              🔥 Keep training daily to unlock the <span className="font-semibold text-foreground">Brain Master Badge</span> at Day 7!
+              <L id="Terus berlatih setiap hari untuk membuka " en="🔥 Keep training daily to unlock the " /> <span className="font-semibold text-foreground"><L id="Lencana Ahli Hitung" en="Brain Master Badge" /></span> at Day 7!
             </>
           ) : (
             <>
-              ⚡ Complete your first drill today to ignite your <span className="font-semibold text-foreground">Daily Streak</span>!
+              <L id="Selesaikan latihan pertamamu hari ini untuk memulai " en="⚡ Complete your first drill today to ignite your " /> <span className="font-semibold text-foreground"><L id="runtutan harian" en="Daily Streak" /></span>!
             </>
           )}
         </p>

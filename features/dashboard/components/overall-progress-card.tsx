@@ -1,3 +1,5 @@
+
+import { Localized as L } from "@/components/ui/localized";
 import React from "react";
 import Link from "next/link";
 import { BarChart3, TrendingUp, ArrowUpRight } from "lucide-react";
@@ -15,13 +17,13 @@ export function OverallProgressCard({ accuracy = 84, totalQuestions = 80 }: Prop
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <CardTitle className="text-sm font-semibold text-muted-foreground flex items-center gap-1.5">
           <BarChart3 className="h-4 w-4 text-primary" />
-          Overall Mastery
+          <L id="Penguasaan keseluruhan" en="Overall Mastery" />
         </CardTitle>
         <Link
           href="/analytics"
           className="text-xs font-medium text-primary hover:underline flex items-center gap-0.5"
         >
-          Analytics
+          <L id="Analitik" en="Analytics" />
           <ArrowUpRight className="h-3 w-3" />
         </Link>
       </CardHeader>
@@ -39,12 +41,12 @@ export function OverallProgressCard({ accuracy = 84, totalQuestions = 80 }: Prop
 
         <div className="grid grid-cols-2 gap-2 text-xs pt-1 border-t border-border/50">
           <div>
-            <span className="text-muted-foreground">Drills Solved: </span>
+            <span className="text-muted-foreground"><L id="Latihan selesai: " en="Drills Solved: " /> </span>
             <span className="font-semibold text-foreground">{totalQuestions}</span>
           </div>
           <div>
-            <span className="text-muted-foreground">Target Tier: </span>
-            <span className="font-semibold text-success">Exam Ready</span>
+            <span className="text-muted-foreground"><L id="Target tingkat: " en="Target Tier: " /> </span>
+            <span className="font-semibold text-success"><L id="Siap ujian" en="Exam Ready" /></span>
           </div>
         </div>
       </CardContent>

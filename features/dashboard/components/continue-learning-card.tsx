@@ -1,3 +1,4 @@
+import { LearnerTerm, Localized as L } from "@/components/ui/localized";
 import React from "react";
 import Link from "next/link";
 import { BookOpen, Play, Clock, Sparkles } from "lucide-react";
@@ -26,20 +27,20 @@ export function ContinueLearningCard({ currentModule }: ContinueLearningCardProp
         <CardHeader className="pb-3">
           <div className="flex items-center gap-2 text-primary font-semibold text-xs tracking-wider uppercase">
             <BookOpen className="h-4 w-4" />
-            <span>Continue Learning</span>
+            <span><L id="Lanjut belajar" en="Continue Learning" /></span>
           </div>
           <CardTitle className="text-lg font-bold mt-1 text-foreground">
-            No Active Lesson
+            <L id="Belum ada materi aktif" en="No Active Lesson" />
           </CardTitle>
           <CardDescription className="text-xs text-muted-foreground">
-            Start your first learning module to begin building your mental math shortcuts.
+            <L id="Mulai modul pertamamu untuk mempelajari cara hitung cepat." en="Start your first learning module to begin building your mental math shortcuts." />
           </CardDescription>
         </CardHeader>
         <CardContent className="pt-2">
           <Link href="/learn">
             <Button size="sm" className="w-full gap-2 font-semibold shadow-xs">
               <Sparkles className="h-3.5 w-3.5" />
-              Explore Modules
+              <L id="Jelajahi modul" en="Explore Modules" />
             </Button>
           </Link>
         </CardContent>
@@ -53,14 +54,14 @@ export function ContinueLearningCard({ currentModule }: ContinueLearningCardProp
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 text-primary font-semibold text-xs tracking-wider uppercase">
             <BookOpen className="h-4 w-4" />
-            <span>Continue Learning</span>
+            <span><L id="Lanjut belajar" en="Continue Learning" /></span>
           </div>
           <Badge variant="outline" className="text-[11px]">
-            {currentModule.difficulty}
+            <LearnerTerm text={currentModule.difficulty} />
           </Badge>
         </div>
         <CardTitle className="text-xl font-bold mt-1 text-foreground">
-          {currentModule.title}
+          <LearnerTerm text={currentModule.title} />
         </CardTitle>
         <CardDescription className="text-sm font-medium text-muted-foreground flex items-center gap-2">
           <span>{currentModule.currentLesson}</span>
@@ -69,7 +70,7 @@ export function ContinueLearningCard({ currentModule }: ContinueLearningCardProp
       <CardContent className="space-y-4">
         <div className="space-y-2">
           <div className="flex justify-between text-xs font-semibold">
-            <span className="text-muted-foreground">Module Mastery</span>
+            <span className="text-muted-foreground"><L id="Penguasaan modul" en="Module Mastery" /></span>
             <span className="text-primary">{currentModule.progress}%</span>
           </div>
           <Progress value={currentModule.progress} className="h-2" />
@@ -78,13 +79,13 @@ export function ContinueLearningCard({ currentModule }: ContinueLearningCardProp
         <div className="flex items-center justify-between pt-2 border-t border-border/50">
           <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <Clock className="h-3.5 w-3.5" />
-            <span>~{currentModule.estimatedMinutes} mins remaining</span>
+            <span>~{currentModule.estimatedMinutes} <L id=" menit tersisa" en=" mins remaining" /></span>
           </div>
 
           <Link href={currentModule.lessonHref || "/learn"}>
             <Button size="sm" className="gap-2 font-semibold shadow-xs">
               <Play className="h-3.5 w-3.5 fill-current" />
-              Resume Lesson
+              <L id="Lanjutkan materi" en="Resume Lesson" />
             </Button>
           </Link>
         </div>
